@@ -54,11 +54,12 @@
   .hdr-txt h1{margin:0;font-size:19px;line-height:1.25;font-weight:800;letter-spacing:-0.035em}
   .hdr-txt p{margin:3px 0 0;font-size:12px;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .upd{
-    display:inline-flex;align-items:center;gap:5px;margin-top:6px;
+    display:inline-flex;align-items:center;gap:5px;margin-top:6px;max-width:100%;
     padding:3px 9px 3px 8px;border-radius:999px;
     background:#F1EFEA;color:#7C828B;
     font-size:10.5px;font-weight:700;letter-spacing:-0.01em;line-height:1.45;white-space:nowrap;
   }
+  .upd span{min-width:0;overflow:hidden;text-overflow:ellipsis}
   .upd i{width:5px;height:5px;border-radius:50%;background:#B7BCC3;display:block;flex:0 0 auto}
   .live{
     flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
@@ -336,7 +337,7 @@
     <div class="hdr-txt">
       <h1>교육문화연구소 이룸</h1>
       <p>단무지 비서실 · 4개 파트 가동 중</p>
-      <div class="upd"><i></i>마지막 업데이트 · 11/28 08:44</div>
+      <div class="upd"><i></i><span>마지막 업데이트 · 11/28 08:46</span></div>
     </div>
     <div class="live"><i></i>LIVE</div>
   </header>
