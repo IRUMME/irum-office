@@ -11,6 +11,7 @@
 <meta name="description" content="교육문화연구소 이룸 · 단무지 비서실 모바일 오피스">
 <title>이룸 오피스 · 교육문화연구소 이룸</title>
 <link rel="apple-touch-icon" href="./icon.png">
+<link rel="manifest" href="./manifest.json">
 <style>
   :root{
     --bg:#F6F3ED;
@@ -1057,6 +1058,9 @@
 
   paintNotes();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
 </script>
 </body>
 </html>
