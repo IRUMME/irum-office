@@ -309,6 +309,19 @@
   .sheet ul li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.5}
   .sheet ul li b{flex:0 0 62px;color:var(--muted);font-weight:700;font-size:11.5px;padding-top:1px}
   .sheet ul li span{flex:1 1 auto;color:var(--ink2);font-weight:600;letter-spacing:-0.02em}
+
+  /* ── recent workout record (GYM 시트) ── */
+  .rec{margin:14px 0 0;padding:13px 13px 12px;border-radius:16px;background:linear-gradient(168deg,#F8F5EF,#FCFAF6);border:1px solid #EBE5DA}
+  .rec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .rec-h .tag{flex:0 0 auto;font-size:10.5px;font-weight:800;color:#8A6A3C;background:var(--wood-soft);padding:4px 9px;border-radius:999px;letter-spacing:-0.01em}
+  .rec-h .t{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-0.03em;line-height:1.4}
+  .rec-h .t small{display:inline-block;margin-left:5px;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .rec-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:11px}
+  .rec-grid div{background:#fff;border:1px solid #EFEAE1;border-radius:12px;padding:9px 4px 8px;text-align:center}
+  .rec-grid .v{display:block;font-size:14.5px;font-weight:800;letter-spacing:-0.045em;line-height:1.2;color:var(--ink)}
+  .rec-grid .k{display:block;margin-top:3px;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-0.01em}
+  .rec .rec-line{margin:10px 0 0;font-size:11.5px;line-height:1.55;color:#6E747C;font-weight:600;letter-spacing:-0.02em}
+  .rec .rec-note{margin:9px 0 0;padding:9px 11px;border-radius:11px;background:var(--sage-soft);font-size:11.5px;line-height:1.55;color:#4E6045;font-weight:700;letter-spacing:-0.02em}
   .sheet-act{display:flex;gap:8px;margin-top:16px}
   .sheet-act button{
     flex:1 1 0;appearance:none;border-radius:14px;padding:13px 10px;font:inherit;font-size:13.5px;font-weight:800;
@@ -337,7 +350,7 @@
     <div class="hdr-txt">
       <h1>교육문화연구소 이룸</h1>
       <p>단무지 비서실 · 4개 파트 가동 중</p>
-      <div class="upd"><i></i><span>마지막 업데이트 · 11/29 06:06</span></div>
+      <div class="upd"><i></i><span>마지막 업데이트 · 11/29 09:45</span></div>
     </div>
     <div class="live"><i></i>LIVE</div>
   </header>
@@ -786,6 +799,7 @@
     <span class="sb"><i></i><span id="sheetBadge">지휘실</span></span>
     <h3 id="sheetTitle">대표실</h3>
     <p id="sheetDesc"></p>
+    <div id="sheetRec"></div>
     <ul id="sheetList"></ul>
     <div class="sheet-act">
       <button class="go" id="sheetGo">일정 탭 열기</button>
@@ -852,7 +866,13 @@
     {
       badge: 'GYM', title: 'GYM — 오늘의 운동 & 코칭룸',
       desc: '혈당 스파이크 방지와 하체 회복을 우선으로, 무리하지 않고 꾸준히 이어가는 공간이에요.',
-      rows: [['걸음', '최근 7일 30,972걸음 (약 22.5km) · 오늘 125걸음'], ['오늘 추천', '실내자전거 10–15분 가볍게 + 앉아서 상체 근력 5종 2세트'], ['상체 5종', '벽 밀기 푸시업 10 · 물병 숄더프레스 10 · 물병 컬 12 · 팔 벌리기 10 · 가슴 모으기 10'], ['주의', 'RPE 3~4/10 이하 유지 · 무릎(11/18 따끔)·종아리(11/24 무거움) 피로 시 하체 중단']],
+      rec: {
+        tag: '최근 기록', title: '11/29 (일) 09:11 · 야외 걷기', meta: 'Apple Watch',
+        stats: [['30:08', '시간'], ['2.19km', '거리'], ['3,406', '걸음'], ['116', '평균 심박'], ['129', '최고 심박'], ['176', '활동 kcal']],
+        line: '고도 상승 32m · 심박 영역 0 20분 · 영역 1 9분 33초 · 총 241 kcal',
+        note: '종아리·관절 부담 없이 혈당 관리와 유산소 회복에 딱 맞는 영역 0~1 강도!'
+      },
+      rows: [['걸음', '오늘 3,507걸음 (약 2.5km) · 직전 7일 30,972걸음 (약 22.5km)'], ['오늘 추천', '오전 야외 걷기 완료 · 남은 건 앉아서 상체 근력 5종 2세트 (실내자전거는 컨디션 봐서 가볍게)'], ['상체 5종', '벽 밀기 푸시업 10 · 물병 숄더프레스 10 · 물병 컬 12 · 팔 벌리기 10 · 가슴 모으기 10'], ['주의', 'RPE 3~4/10 이하 유지 · 무릎(11/18 따끔)·종아리(11/24 무거움) 피로 시 하체 중단']],
       go: 'plan', goLabel: '일정 탭 열기'
     },
     {
@@ -878,9 +898,58 @@
   var sBadge = document.getElementById('sheetBadge');
   var sTitle = document.getElementById('sheetTitle');
   var sDesc = document.getElementById('sheetDesc');
+  var sRec = document.getElementById('sheetRec');
   var sList = document.getElementById('sheetList');
   var sGo = document.getElementById('sheetGo');
   var goTarget = 'plan';
+
+  function renderRec(rec) {
+    sRec.textContent = '';
+    if (!rec) return;
+    var box = document.createElement('div');
+    box.className = 'rec';
+
+    var head = document.createElement('div');
+    head.className = 'rec-h';
+    var tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = rec.tag;
+    var ttl = document.createElement('span');
+    ttl.className = 't';
+    ttl.textContent = rec.title;
+    if (rec.meta) {
+      var meta = document.createElement('small');
+      meta.textContent = rec.meta;
+      ttl.appendChild(meta);
+    }
+    head.appendChild(tag); head.appendChild(ttl);
+    box.appendChild(head);
+
+    var grid = document.createElement('div');
+    grid.className = 'rec-grid';
+    rec.stats.forEach(function (s) {
+      var cell = document.createElement('div');
+      var v = document.createElement('span'); v.className = 'v'; v.textContent = s[0];
+      var k = document.createElement('span'); k.className = 'k'; k.textContent = s[1];
+      cell.appendChild(v); cell.appendChild(k);
+      grid.appendChild(cell);
+    });
+    box.appendChild(grid);
+
+    if (rec.line) {
+      var line = document.createElement('p');
+      line.className = 'rec-line';
+      line.textContent = rec.line;
+      box.appendChild(line);
+    }
+    if (rec.note) {
+      var note = document.createElement('p');
+      note.className = 'rec-note';
+      note.textContent = rec.note;
+      box.appendChild(note);
+    }
+    sRec.appendChild(box);
+  }
 
   function openSheet(i) {
     var p = PLACES[i];
@@ -888,6 +957,7 @@
     sBadge.textContent = p.badge;
     sTitle.textContent = p.title;
     sDesc.textContent = p.desc;
+    renderRec(p.rec);
     sList.textContent = '';
     p.rows.forEach(function (r) {
       var li = document.createElement('li');
