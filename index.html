@@ -198,6 +198,9 @@
   .brief .s{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5;font-weight:500}
   .brief .when{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--wood);padding-top:2px}
   .brief .when.today{color:#1E9E52}
+  .brief.done .t{color:var(--ink2)}
+  .brief.done .s{color:#A2A7AE}
+  .brief.done .ic{background:#F1F4EE}
 
   /* ── schedule ── */
   .daybar{
@@ -223,6 +226,8 @@
   .tg.wood{background:var(--wood-soft);color:#8A6A3C}
   .tg.sage{background:var(--sage-soft);color:#5E6E52}
   .tg.blue{background:#EAF0F8;color:#3E689C}
+  .ev.done .nm{color:var(--ink2)}
+  .ev.done .time{color:var(--muted)}
   .ev.now{background:linear-gradient(90deg,#FFFBF3,#FFFBF3 60%,transparent);border-radius:14px;padding-left:10px;margin-left:-10px;margin-right:-6px;padding-right:6px}
   .ev.now::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;border-radius:3px;background:var(--wood)}
 
@@ -378,7 +383,7 @@
     <div class="hdr-txt">
       <h1>교육문화연구소 이룸</h1>
       <p>단무지 비서실 · 4개 파트 가동 중</p>
-      <div class="upd"><i></i><span>마지막 업데이트 · 11/29 18:04</span></div>
+      <div class="upd"><i></i><span>마지막 업데이트 · 11/30 04:45</span></div>
     </div>
     <button class="rf" id="refreshBtn" type="button" aria-label="최신 버전 새로고침" title="최신 버전 새로고침">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A6 6 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
@@ -419,56 +424,56 @@
 
       <div class="sect">
         <h3>대표님 브리핑</h3>
-        <span class="meta">11월 29일 일요일 · 저녁</span>
+        <span class="meta">11월 30일 월요일 · 새벽</span>
       </div>
       <div class="card">
         <div class="brief">
           <div class="ic dark">🌙</div>
           <div class="bd">
-            <div class="t">일정 없이 지나간 일요일, 이제 저녁이에요</div>
-            <div class="s">캘린더는 하루 종일 비어 있었어요 · 다음 일정은 12/2(수) 생일, 그다음이 12/4 서울행</div>
+            <div class="t">일정 없이 지나간 주말, 월요일 새벽이에요</div>
+            <div class="s">오늘과 내일도 캘린더는 비어 있어요 · 다음 일정은 12/2(수) 서정화 님 생일, 그다음이 12/4 서울행</div>
           </div>
           <div class="when today">오늘</div>
         </div>
         <div class="brief">
           <div class="ic dark">🌬</div>
           <div class="bd">
-            <div class="t">지금 7° · 체감 6°, 바람 거의 없어요 (남서 3km/h)</div>
-            <div class="s">밤사이 6°까지 내려가요 · 하늘은 맑아요</div>
+            <div class="t">지금 9° · 체감 4°, 남풍 15km/h</div>
+            <div class="s">해 뜰 때까지 9° 안팎이에요 · 하늘은 대체로 맑아요</div>
           </div>
           <div class="when">지금</div>
         </div>
         <div class="brief">
           <div class="ic sage">🌤</div>
           <div class="bd">
-            <div class="t">오늘 밤 강수 0% · 대기질 좋음 (PM2.5 5)</div>
-            <div class="s">맑은 밤이에요 · 10시가 지나면 바람이 조금씩 불어요</div>
+            <div class="t">오늘 맑음 17° / 8° · 강수 0%</div>
+            <div class="s">대기질 좋음 (PM2.5 6) · 낮 12시부터 바람이 세져요 (최대 29km/h)</div>
           </div>
           <div class="when">오늘</div>
         </div>
         <div class="brief">
           <div class="ic sage">🌡</div>
           <div class="bd">
-            <div class="t">내일(11/30) 맑음 16° / 7°</div>
-            <div class="s">강수 7% · 낮 기온이 오늘보다 7° 올라요 · 오후엔 바람이 세요(25km/h) · 내일도 일정은 비어 있어요</div>
+            <div class="t">내일(12/1) 구름 조금 16° / 13°</div>
+            <div class="s">강수 10% · 바람은 약해요 · 내일도 일정은 비어 있어요</div>
           </div>
           <div class="when">내일</div>
         </div>
-        <div class="brief">
-          <div class="ic">📝</div>
+        <div class="brief done">
+          <div class="ic sage">✅</div>
           <div class="bd">
-            <div class="t">과제 — 한국어 말소리의 이해</div>
-            <div class="s">12/6(일) 종일 마감 · 오늘 초안을 잡아두면 주중이 편해요</div>
+            <div class="t">과제 — 한국어 말소리의 이해 제출 완료</div>
+            <div class="s">11/30 새벽 제출 · 남은 과제는 한국어교육과 멀티미디어 (12/20, D-20)</div>
           </div>
-          <div class="when">D-7</div>
+          <div class="when today">완료</div>
         </div>
         <div class="brief">
           <div class="ic sage">📚</div>
           <div class="bd">
             <div class="t">첫 기말고사 12/7 22:00 · 한국어 기초문법</div>
-            <div class="s">기말 6과목 · 강의 9~14주 복습이 남았어요</div>
+            <div class="s">기말 6과목 · 과제를 마쳤으니 이제 강의 9~14주 복습이에요</div>
           </div>
-          <div class="when">D-8</div>
+          <div class="when">D-7</div>
         </div>
         <div class="brief">
           <div class="ic dark">✈️</div>
@@ -476,7 +481,7 @@
             <div class="t">12/4(금) 09:30 제주→김포 · 이스타 ZE204</div>
             <div class="s">서울행 · 12/5 18:30 ZE221로 복귀</div>
           </div>
-          <div class="when">D-5</div>
+          <div class="when">D-4</div>
         </div>
       </div>
       <p class="office-hint">날씨 <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">&#xF8FF; Weather</a> · 대기질 <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">AirKorea</a></p>
@@ -498,7 +503,7 @@
         </div>
         <div class="part">
           <span class="dot g"></span>
-          <div class="bd"><div class="n">학업 파트</div><div class="m">CUFS 기말 6과목 · 과제 2건 · 제주대 대학원</div></div>
+          <div class="bd"><div class="n">학업 파트</div><div class="m">CUFS 기말 6과목 · 과제 1건 남음 · 제주대 대학원</div></div>
           <span class="st">가동</span>
         </div>
         <div class="part">
@@ -513,24 +518,24 @@
     <section class="pane" id="pane-plan" role="tabpanel" aria-labelledby="tab-plan">
       <div class="card">
         <span class="badge">Schedule · Monitoring</span>
-        <h2>오늘 저녁과 내일도 <span class="hl">일정 없이 비어 있어요</span></h2>
-        <p class="sub">이번 주말은 잡힌 일정 없이 지나갔어요. 다음 일정은 12/2(수) 생일, 12/4–5 서울행이 이어집니다. 그사이 12/6 과제 마감과 12/7 첫 기말고사가 있어요. 아래로 내려가면 이번 주 현장 준비와 진행 사업 현황이 이어져요.</p>
+        <h2>오늘과 내일도 <span class="hl">일정 없이 비어 있어요</span></h2>
+        <p class="sub">주말은 잡힌 일정 없이 지나갔고, 오늘(11/30)과 내일도 비어 있어요. 다음 일정은 12/2(수) 서정화 님 생일, 12/4–5 서울행이고, 그사이 12/6 생일과 12/7 첫 기말고사가 있어요. 말소리 과제는 오늘 새벽 제출을 마쳤어요. 아래로 내려가면 이번 주 현장 준비와 진행 사업 현황이 이어져요.</p>
       </div>
 
       <div class="daybar">
-        <span class="d">11월 29일</span><span class="w">일요일</span>
+        <span class="d">11월 30일</span><span class="w">월요일</span>
         <span class="pill">오늘</span>
       </div>
       <div class="card">
-        <div class="empty">오늘은 잡힌 일정이 없었어요.<br>밤은 맑고 6°까지 내려가요. 따뜻하게 하고 기말 복습이나 밀린 정리를 조금 해두기 좋아요.</div>
+        <div class="empty">오늘은 잡힌 일정이 없어요.<br>해 뜰 때까지 9° 안팎으로 서늘해요. 12/7 첫 시험(한국어 기초문법) 복습을 오늘 한 번 돌려두면 좋아요.</div>
       </div>
 
       <div class="daybar">
-        <span class="d">11월 30일 – 12월 1일</span><span class="w">월·화</span>
+        <span class="d">12월 1일</span><span class="w">화요일</span>
         <span class="pill next">일정 없음</span>
       </div>
       <div class="card">
-        <div class="empty">월요일과 화요일도 비어 있어요.<br>내일은 낮 16°까지 올라 오전 산책이 좋아요(오후엔 바람이 세요). 12/6 과제 초안과 12/7 기말 복습을 나눠 두면 좋아요.</div>
+        <div class="empty">화요일도 비어 있어요.<br>내일은 구름 조금 16°/13°로 바람이 약해 산책하기 좋아요. 기말 복습을 나눠 두면 좋아요.</div>
       </div>
 
       <div class="daybar">
@@ -583,12 +588,12 @@
             <div class="tags"><span class="tg wood">기념일</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev done">
           <div class="time">12/6<span>일 종일</span></div>
           <div class="evb">
-            <div class="nm">[과제제출] 한국어 말소리의 이해</div>
-            <div class="pl">기말 과제 제출 마감 · 온라인</div>
-            <div class="tags"><span class="tg sage">학업</span><span class="tg wood">신규</span></div>
+            <div class="nm">✅ [과제제출] 한국어 말소리의 이해 — 제출 완료</div>
+            <div class="pl">11/30 새벽 제출 완료 · 캘린더 마감일 12/6</div>
+            <div class="tags"><span class="tg sage">학업</span><span class="tg green">완료</span></div>
           </div>
         </div>
         <div class="ev">
@@ -679,7 +684,7 @@
 
       <div class="stats">
         <div class="stat"><div class="v">4</div><div class="k">진행 사업</div></div>
-        <div class="stat"><div class="v">D-7</div><div class="k">과제 마감</div></div>
+        <div class="stat"><div class="v">D-7</div><div class="k">첫 기말고사</div></div>
         <div class="stat"><div class="v">12/10</div><div class="k">다음 평가</div></div>
       </div>
 
@@ -728,29 +733,29 @@
       <div class="card">
         <span class="badge">CUFS · 사이버한국외대</span>
         <h2>기말고사 <span class="hl">6과목</span>, 12/7부터 시작해요</h2>
-        <p class="sub">한국어학부 · 모든 시험은 온라인으로 봐요. 과제 제출 마감도 2건 있어요.</p>
+        <p class="sub">한국어학부 · 모든 시험은 온라인으로 봐요. 과제는 1건 제출을 마치고 1건(12/20)이 남았어요.</p>
       </div>
 
       <div class="sect">
         <h3>과제 제출</h3>
-        <span class="meta">2건 · 신규</span>
+        <span class="meta">1건 남음 · 1건 제출 완료</span>
       </div>
       <div class="card">
-        <div class="brief" style="padding-top:2px">
-          <div class="ic">📝</div>
+        <div class="brief done" style="padding-top:2px">
+          <div class="ic sage">✅</div>
           <div class="bd">
-            <div class="t">한국어 말소리의 이해</div>
-            <div class="s">12/6(일) 종일 마감 · 온라인 제출</div>
+            <div class="t">한국어 말소리의 이해 — 제출 완료</div>
+            <div class="s">11/30(월) 새벽 제출 · 마감은 12/6(일)이었어요</div>
           </div>
-          <div class="when today">D-7</div>
+          <div class="when today">완료</div>
         </div>
         <div class="brief">
           <div class="ic sage">📝</div>
           <div class="bd">
             <div class="t">한국어교육과 멀티미디어</div>
-            <div class="s">12/20(일) 종일 마감 · 온라인 제출</div>
+            <div class="s">12/20(일) 종일 마감 · 온라인 제출 · 남은 과제는 이것 하나예요</div>
           </div>
-          <div class="when">D-21</div>
+          <div class="when">D-20</div>
         </div>
       </div>
 
@@ -762,7 +767,7 @@
 
       <div class="sect">
         <h3>이번 주 공부</h3>
-        <span class="meta">첫 시험 D-8</span>
+        <span class="meta">첫 시험 D-7</span>
       </div>
       <div class="card">
         <div class="brief" style="padding-top:2px">
@@ -781,12 +786,13 @@
           </div>
           <div class="when">완료</div>
         </div>
-        <div class="brief">
-          <div class="ic">🗂️</div>
+        <div class="brief done">
+          <div class="ic sage">🗂️</div>
           <div class="bd">
-            <div class="t">기말 과제 제출함 확인</div>
-            <div class="s">과목별 제출 마감이 시험일과 겹치지 않는지 확인</div>
+            <div class="t">기말 과제 — 말소리 제출 완료</div>
+            <div class="s">다음 제출은 한국어교육과 멀티미디어, 12/20(일) 마감</div>
           </div>
+          <div class="when today">완료</div>
         </div>
       </div>
       <p class="office-hint">시험일이 지나면 자동으로 '완료'로 바뀌어요</p>
@@ -985,8 +991,8 @@
   var PLACES = [
     {
       badge: '지휘실', title: '대표실 — 대표님 자리',
-      desc: '일정 없이 지나간 일요일이에요. 밤은 맑고 6°까지 내려가니 따뜻하게 하고 쉬세요. 내일은 낮 16°까지 오르니 오전에 산책을 다녀오면 좋아요 — 오후엔 바람이 세요.',
-      rows: [['오늘', '잡힌 일정 없음 · 하루 비어 있었음'], ['날씨', '맑음 9°/6° · 강수 0% · 지금 7°(체감 6°)'], ['다음', '12/2 생일 → 12/4 09:30 제주→김포 (이스타 ZE204)']],
+      desc: '월요일 새벽이에요. 해 뜰 때까지 9° 안팎으로 서늘하니 따뜻하게 하세요. 오늘은 낮 17°까지 오르지만 12시부터 바람이 세지니 오전에 산책을 다녀오면 좋아요. 말소리 과제는 제출을 마쳤어요.',
+      rows: [['오늘', '잡힌 일정 없음 · 내일(12/1)도 비어 있음'], ['날씨', '맑음 17°/8° · 강수 0% · 지금 9°(체감 4°)'], ['다음', '12/2 서정화 님 생일 → 12/4 09:30 제주→김포 (이스타 ZE204)']],
       go: 'plan', goLabel: '일정 탭 열기'
     },
     {
@@ -998,25 +1004,25 @@
         line: '고도 상승 32m · 심박 영역 0 20분 · 영역 1 9분 33초 · 총 241 kcal',
         note: '종아리·관절 부담 없이 혈당 관리와 유산소 회복에 딱 맞는 영역 0~1 강도!'
       },
-      rows: [['걸음', '오늘 오전 기준 3,507걸음 (2.5km) · 직전 7일 30,972걸음 (22.5km)'], ['오늘 추천', '오전 야외 걷기 완료 · 저녁엔 상체 근력 5종 2세트 가볍게 (실내자전거는 컨디션 봐서)'], ['상체 5종', '벽 밀기 푸시업 10 · 물병 숄더프레스 10 · 물병 컬 12 · 팔 벌리기 10 · 가슴 모으기 10'], ['주의', 'RPE 3~4/10 이하 유지 · 무릎(11/18 따끔)·종아리(11/24 무거움) 피로 시 하체 중단']],
+      rows: [['걸음', '어제(11/29) 3,507걸음 (2.5km) · 직전 7일 30,972걸음 (22.5km)'], ['오늘 추천', '오전 야외 걷기 30분 · 저녁엔 상체 근력 5종 2세트 가볍게 (실내자전거는 컨디션 봐서)'], ['상체 5종', '벽 밀기 푸시업 10 · 물병 숄더프레스 10 · 물병 컬 12 · 팔 벌리기 10 · 가슴 모으기 10'], ['주의', 'RPE 3~4/10 이하 유지 · 무릎(11/18 따끔)·종아리(11/24 무거움) 피로 시 하체 중단']],
       go: 'plan', goLabel: '일정 탭 열기'
     },
     {
       badge: '일정·현장', title: '일정·현장 — 오늘은 일정 없이 비어 있어요',
-      desc: '오늘은 일정 없이 지나갔고 내일(11/30)도 비어 있어요. 11/28 쇼케이스 모니터링은 끝났고, 다음 현장은 12/10–11 마을문화공동체 평가회의예요. 마을문화공동체·생활문화예술활동·시설조사·예술섬 4개 사업 현황과 이번 주 준비 체크리스트가 일정 탭 아래에 함께 있어요.',
-      rows: [['오늘', '일정 없음 · 내일(11/30)도 비어 있음'], ['이번 주 준비', '쇼케이스 기록 정리 · 평가회의(12/10) 초안'], ['다음', '12/10–11 마을문화공동체 평가회의']],
+      desc: '오늘과 내일(12/1) 모두 일정이 비어 있어요. 11/28 쇼케이스 모니터링은 끝났고, 다음 현장은 12/10–11 마을문화공동체 평가회의예요. 마을문화공동체·생활문화예술활동·시설조사·예술섬 4개 사업 현황과 이번 주 준비 체크리스트가 일정 탭 아래에 함께 있어요.',
+      rows: [['오늘', '일정 없음 · 내일(12/1)도 비어 있음'], ['이번 주 준비', '쇼케이스 기록 정리 · 평가회의(12/10) 초안'], ['다음', '12/10–11 마을문화공동체 평가회의']],
       go: 'plan', goLabel: '일정 탭 열기'
     },
     {
       badge: '연구·학업실', title: '연구·학업실 — CUFS 기말',
-      desc: '기말고사 6과목이 12/7부터 12/17까지 이어지고, 과제 마감도 12/6·12/20 두 건 있어요. 남은 날짜는 학업 탭에서 자동으로 세어 드립니다.',
-      rows: [['12/6 · 12/20', '과제제출 — 한국어 말소리의 이해 · 한국어교육과 멀티미디어'], ['12/7 · 12/11', '한국어 기초문법 (22:00) · AI 비즈니스 이해와 응용 (12:00)'], ['12/13', '초보자를 위한 AI 활용법 (12:00) · 한국어 말소리의 이해 (22:00)'], ['12/14 · 12/17', '한국어교육과 멀티미디어 · 한국어학의 이해 (21:00)']],
+      desc: '기말고사 6과목이 12/7부터 12/17까지 이어지고, 과제는 말소리를 제출해 마쳤으니 한국어교육과 멀티미디어 1건만 12/20에 남았어요. 남은 날짜는 학업 탭에서 자동으로 세어 드립니다.',
+      rows: [['과제', '한국어 말소리의 이해 11/30 제출 완료 · 한국어교육과 멀티미디어 12/20 (D-20)'], ['12/7 · 12/11', '한국어 기초문법 (22:00) · AI 비즈니스 이해와 응용 (12:00)'], ['12/13', '초보자를 위한 AI 활용법 (12:00) · 한국어 말소리의 이해 (22:00)'], ['12/14 · 12/17', '한국어교육과 멀티미디어 · 한국어학의 이해 (21:00)']],
       go: 'study', goLabel: '학업 탭 열기'
     },
     {
       badge: '라운지', title: '라운지 — 잠깐 쉬는 자리',
-      desc: '오늘은 하루가 통으로 비어 있었어요. 생각난 것을 메모해 두고, 밤엔 따뜻하게 쉬어 가세요. 내일 오전엔 바람이 잦아들어 산책하기 좋아요.',
-      rows: [['오늘', '종일 일정 없음 · 밤 6° 맑음'], ['내일', '맑음 16°/7° · 오전 산책 30분이나 실내자전거 15분'], ['메모', '평가회의(12/10) 자료 초안 적어두기']],
+      desc: '오늘은 하루가 통으로 비어 있어요. 말소리 과제를 내려놓았으니 생각난 것을 메모해 두고, 오전에 바람이 잦아들 때 산책을 다녀오세요.',
+      rows: [['오늘', '종일 일정 없음 · 맑음 17°/8°'], ['내일', '구름 조금 16°/13° · 오전 산책 30분이나 실내자전거 15분'], ['메모', '평가회의(12/10) 자료 초안 적어두기']],
       go: 'memo', goLabel: '메모 탭 열기'
     }
   ];
