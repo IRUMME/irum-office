@@ -256,6 +256,29 @@
   .check .tx{font-size:13px;font-weight:600;color:var(--ink2);line-height:1.45;letter-spacing:-0.03em}
   .check.done .tx{color:#A8ADB4;text-decoration:line-through}
 
+  /* ── 완료 체크 토글 (학업·일정) ── */
+  .tgl{
+    position:relative;flex:0 0 auto;appearance:none;padding:0;border:0;background:transparent;
+    width:30px;height:30px;display:grid;place-items:center;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tgl::before{
+    content:"";position:absolute;width:23px;height:23px;border-radius:8px;
+    border:1.6px solid #D5CFC3;background:#FCFBF8;
+    transition:background .16s,border-color .16s,transform .12s;
+  }
+  .tgl svg{position:relative;width:13px;height:13px;opacity:0;transform:scale(.6);transition:opacity .16s,transform .16s}
+  .tgl[aria-checked="true"]::before{background:var(--sage);border-color:var(--sage)}
+  .tgl[aria-checked="true"] svg{opacity:1;transform:none}
+  .tgl:active::before{transform:scale(.92)}
+  [data-done-id]{-webkit-user-select:none;user-select:none}
+  .brief[data-done-id],.ev[data-done-id],.exam[data-done-id]{cursor:pointer}
+  .brief[data-done-id].done .t{text-decoration:line-through;color:#A8ADB4}
+  .ev.done{opacity:.6}
+  .ev.done .nm{text-decoration:line-through;color:#A8ADB4}
+  .exam.done{opacity:.58}
+  .exam.done .n{text-decoration:line-through;color:#A8ADB4}
+
   /* ── part rows ── */
   .part{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
   .part:first-of-type{border-top:0}
@@ -370,6 +393,8 @@
   body.no-motion .tab,
   body.no-motion .check .bx,
   body.no-motion .check .bx svg,
+  body.no-motion .tgl::before,
+  body.no-motion .tgl svg,
   body.no-motion .rf,
   body.no-motion .toast{transition:none}
   body.no-motion .rf[data-state="loading"] svg{animation:none;opacity:.5}
@@ -383,7 +408,7 @@
     <div class="hdr-txt">
       <h1>교육문화연구소 이룸</h1>
       <p>단무지 비서실 · 4개 파트 가동 중</p>
-      <div class="upd"><i></i><span>마지막 업데이트 · 11/30 04:45</span></div>
+      <div class="upd"><i></i><span>마지막 업데이트 · 11/30 04:50</span></div>
     </div>
     <button class="rf" id="refreshBtn" type="button" aria-label="최신 버전 새로고침" title="최신 버전 새로고침">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A6 6 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
@@ -543,13 +568,14 @@
         <span class="pill next">생일</span>
       </div>
       <div class="card">
-        <div class="ev">
+        <div class="ev" data-done-id="plan-bday-1202">
           <div class="time">종일</div>
           <div class="evb">
             <div class="nm">생일 — 서정화 님</div>
             <div class="pl">캘린더에 등록된 생일</div>
             <div class="tags"><span class="tg wood">기념일</span></div>
           </div>
+          <button class="tgl" type="button" role="checkbox" aria-checked="false" aria-label="서정화 님 생일 완료 체크"></button>
         </div>
       </div>
 
@@ -558,21 +584,23 @@
         <span class="pill next">서울행</span>
       </div>
       <div class="card">
-        <div class="ev">
+        <div class="ev" data-done-id="plan-flight-ze204">
           <div class="time">09:30<span>→10:45</span></div>
           <div class="evb">
             <div class="nm">✈️ 제주 → 김포 · 이스타항공 ZE204</div>
             <div class="pl">제주국제공항(CJU) → 김포국제공항(GMP)</div>
             <div class="tags"><span class="tg blue">항공</span><span class="tg">이스타 ZE204</span></div>
           </div>
+          <button class="tgl" type="button" role="checkbox" aria-checked="false" aria-label="12/4 제주→김포 ZE204 완료 체크"></button>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="plan-flight-ze221">
           <div class="time">18:30<span>→19:45</span></div>
           <div class="evb">
             <div class="nm">✈️ 김포 → 제주 · 이스타항공 ZE221</div>
             <div class="pl">12/5(토) 복귀편 · 김포국제공항(GMP) → 제주국제공항(CJU)</div>
             <div class="tags"><span class="tg blue">항공</span></div>
           </div>
+          <button class="tgl" type="button" role="checkbox" aria-checked="false" aria-label="12/5 김포→제주 ZE221 완료 체크"></button>
         </div>
       </div>
 
@@ -580,7 +608,7 @@
         <span class="d">12월</span><span class="w">이어지는 일정</span>
       </div>
       <div class="card">
-        <div class="ev">
+        <div class="ev" data-done-id="plan-bday-1206">
           <div class="time">12/6<span>일</span></div>
           <div class="evb">
             <div class="nm">생일 — 본인 · 유옥지 님</div>
@@ -588,15 +616,15 @@
             <div class="tags"><span class="tg wood">기념일</span></div>
           </div>
         </div>
-        <div class="ev done">
+        <div class="ev" data-done-id="assign-phonetics">
           <div class="time">12/6<span>일 종일</span></div>
           <div class="evb">
-            <div class="nm">✅ [과제제출] 한국어 말소리의 이해 — 제출 완료</div>
+            <div class="nm">[과제제출] 한국어 말소리의 이해</div>
             <div class="pl">11/30 새벽 제출 완료 · 캘린더 마감일 12/6</div>
-            <div class="tags"><span class="tg sage">학업</span><span class="tg green">완료</span></div>
+            <div class="tags"><span class="tg sage">학업</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-07">
           <div class="time">12/7<span>월 22:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] 한국어 기초문법</div>
@@ -604,7 +632,7 @@
             <div class="tags"><span class="tg sage">학업</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="plan-eval-1210">
           <div class="time">12/10<span>목</span></div>
           <div class="evb">
             <div class="nm">[마을문화공동체] 평가회의</div>
@@ -612,7 +640,7 @@
             <div class="tags"><span class="tg green">모니터링</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-11">
           <div class="time">12/11<span>금 12:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] AI 비즈니스 이해와 응용</div>
@@ -620,7 +648,7 @@
             <div class="tags"><span class="tg sage">학업</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-13-12">
           <div class="time">12/13<span>일 12:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] 초보자를 위한 AI 활용법</div>
@@ -628,7 +656,7 @@
             <div class="tags"><span class="tg sage">학업</span><span class="tg wood">신규</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-13-22">
           <div class="time">12/13<span>일 22:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] 한국어 말소리의 이해</div>
@@ -636,7 +664,7 @@
             <div class="tags"><span class="tg sage">학업</span><span class="tg wood">신규</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-14">
           <div class="time">12/14<span>월 21:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] 한국어교육과 멀티미디어</div>
@@ -644,7 +672,7 @@
             <div class="tags"><span class="tg sage">학업</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="plan-bday-1215">
           <div class="time">12/15<span>화 · 12/18 · 12/21</span></div>
           <div class="evb">
             <div class="nm">생일 — 지인 3명</div>
@@ -652,7 +680,7 @@
             <div class="tags"><span class="tg wood">기념일</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="exam-2026-12-17">
           <div class="time">12/17<span>목 21:00</span></div>
           <div class="evb">
             <div class="nm">[기말고사] 한국어학의 이해</div>
@@ -660,7 +688,7 @@
             <div class="tags"><span class="tg sage">학업</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="assign-multimedia">
           <div class="time">12/20<span>일 종일</span></div>
           <div class="evb">
             <div class="nm">[과제제출] 한국어교육과 멀티미디어</div>
@@ -668,7 +696,7 @@
             <div class="tags"><span class="tg sage">학업</span><span class="tg wood">신규</span></div>
           </div>
         </div>
-        <div class="ev">
+        <div class="ev" data-done-id="plan-xmas-1224">
           <div class="time">12/24<span>목 · 12/25</span></div>
           <div class="evb">
             <div class="nm">크리스마스 이브 · 크리스마스</div>
@@ -677,7 +705,7 @@
           </div>
         </div>
       </div>
-      <p class="office-hint">단무지가 아침마다 이 목록에서 하루치만 골라 브리핑해요</p>
+      <p class="office-hint">일정을 탭하면 완료 체크, 다시 탭하면 해제돼요 · 단무지가 아침마다 이 목록에서 하루치만 골라 브리핑해요</p>
 
       <!-- 현장 모니터링 (옛 모니터링 탭 통합) -->
       <div class="blockhead"><span class="lb">현장 모니터링</span><span class="ln"></span></div>
@@ -738,19 +766,18 @@
 
       <div class="sect">
         <h3>과제 제출</h3>
-        <span class="meta">1건 남음 · 1건 제출 완료</span>
+        <span class="meta" id="assignMeta">1건 남음 · 1건 제출 완료</span>
       </div>
       <div class="card">
-        <div class="brief done" style="padding-top:2px">
-          <div class="ic sage">✅</div>
+        <div class="brief" data-done-id="assign-phonetics" style="padding-top:2px">
+          <button class="tgl" type="button" role="checkbox" aria-checked="true" aria-label="한국어 말소리의 이해 완료 체크"></button>
           <div class="bd">
-            <div class="t">한국어 말소리의 이해 — 제출 완료</div>
+            <div class="t">한국어 말소리의 이해</div>
             <div class="s">11/30(월) 새벽 제출 · 마감은 12/6(일)이었어요</div>
           </div>
-          <div class="when today">완료</div>
         </div>
-        <div class="brief">
-          <div class="ic sage">📝</div>
+        <div class="brief" data-done-id="assign-multimedia">
+          <button class="tgl" type="button" role="checkbox" aria-checked="false" aria-label="한국어교육과 멀티미디어 완료 체크"></button>
           <div class="bd">
             <div class="t">한국어교육과 멀티미디어</div>
             <div class="s">12/20(일) 종일 마감 · 온라인 제출 · 남은 과제는 이것 하나예요</div>
@@ -795,7 +822,7 @@
           <div class="when today">완료</div>
         </div>
       </div>
-      <p class="office-hint">시험일이 지나면 자동으로 '완료'로 바뀌어요</p>
+      <p class="office-hint">항목이나 체크박스를 탭하면 완료, 다시 탭하면 해제돼요 · 이 기기에 저장</p>
     </section>
 
     <!-- ═══ 메모 ═══ -->
@@ -1141,14 +1168,73 @@
   });
   paintChecks();
 
+  /* ───── 완료 체크 (학업·일정 공통, localStorage) ───── */
+  var DKEY = 'irum.done.v1';
+  var TGL_SVG = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var DEFAULTS = { 'assign-phonetics': true };   /* 11/30 새벽 제출을 마친 과제 */
+  var doneMap = {};
+  try { doneMap = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) { doneMap = {}; }
+  if (!doneMap || typeof doneMap !== 'object' || Array.isArray(doneMap)) doneMap = {};
+
+  function isDone(id) {
+    return Object.prototype.hasOwnProperty.call(doneMap, id) ? !!doneMap[id] : !!DEFAULTS[id];
+  }
+
+  /* 체크박스가 없는 항목에는 오른쪽에 붙여 넣는다 */
+  function buildTgl(row) {
+    var b = row.querySelector('.tgl');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tgl';
+      b.setAttribute('role', 'checkbox');
+      b.setAttribute('aria-checked', 'false');
+      var label = row.querySelector('.nm') || row.querySelector('.n') || row.querySelector('.t');
+      b.setAttribute('aria-label', (label ? label.textContent.trim() : '일정') + ' 완료 체크');
+      row.appendChild(b);
+    }
+    if (!b.querySelector('svg')) b.innerHTML = TGL_SVG;
+    return b;
+  }
+
+  function paintDone() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-done-id]'), function (row) {
+      var on = isDone(row.dataset.doneId);
+      row.classList.toggle('done', on);
+      buildTgl(row).setAttribute('aria-checked', on ? 'true' : 'false');
+    });
+    var meta = document.getElementById('assignMeta');
+    if (meta) {
+      var ids = ['assign-phonetics', 'assign-multimedia'];
+      var n = 0;
+      ids.forEach(function (id) { if (isDone(id)) n++; });
+      meta.textContent = (ids.length - n) + '건 남음 · ' + n + '건 제출 완료';
+    }
+  }
+
+  function toggleDone(id) {
+    doneMap[id] = !isDone(id);
+    try { localStorage.setItem(DKEY, JSON.stringify(doneMap)); } catch (e) {}
+    paintDone();
+  }
+
+  /* 항목이나 체크박스를 톡 치면 토글 (링크 탭은 건드리지 않음) */
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('a')) return;
+    var row = e.target.closest('[data-done-id]');
+    if (!row) return;
+    toggleDone(row.dataset.doneId);
+  });
+
   /* ───── 기말고사 D-day ───── */
   var EXAMS = [
-    { date: '2026-12-07', time: '22:00', name: '한국어 기초문법', len: '22:00–22:50' },
-    { date: '2026-12-11', time: '12:00', name: 'AI 비즈니스 이해와 응용', len: '12:00–23:50' },
-    { date: '2026-12-13', time: '12:00', name: '초보자를 위한 AI 활용법', len: '12:00–21:00' },
-    { date: '2026-12-13', time: '22:00', name: '한국어 말소리의 이해', len: '22:00–23:00' },
-    { date: '2026-12-14', time: '21:00', name: '한국어교육과 멀티미디어', len: '21:00–21:50' },
-    { date: '2026-12-17', time: '21:00', name: '한국어학의 이해', len: '21:00–21:50' }
+    { id: 'exam-2026-12-07', date: '2026-12-07', time: '22:00', name: '한국어 기초문법', len: '22:00–22:50' },
+    { id: 'exam-2026-12-11', date: '2026-12-11', time: '12:00', name: 'AI 비즈니스 이해와 응용', len: '12:00–23:50' },
+    { id: 'exam-2026-12-13-12', date: '2026-12-13', time: '12:00', name: '초보자를 위한 AI 활용법', len: '12:00–21:00' },
+    { id: 'exam-2026-12-13-22', date: '2026-12-13', time: '22:00', name: '한국어 말소리의 이해', len: '22:00–23:00' },
+    { id: 'exam-2026-12-14', date: '2026-12-14', time: '21:00', name: '한국어교육과 멀티미디어', len: '21:00–21:50' },
+    { id: 'exam-2026-12-17', date: '2026-12-17', time: '21:00', name: '한국어학의 이해', len: '21:00–21:50' }
   ];
   function dayDiff(iso) {
     var t = new Date();
@@ -1165,6 +1251,7 @@
       var dd = dayDiff(ex.date);
       var row = document.createElement('div');
       row.className = 'exam';
+      row.dataset.doneId = ex.id;
 
       var cell = document.createElement('div');
       cell.className = 'dd' + (dd >= 0 && dd <= 7 ? ' soon' : '');
@@ -1191,6 +1278,7 @@
     document.getElementById('examMeta').textContent = nearest && nearest.dd > 0
       ? '가장 가까운 시험 D-' + nearest.dd
       : '기말고사 진행 중';
+    paintDone();
   }
   renderExams();
 
