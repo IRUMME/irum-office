@@ -42,7 +42,7 @@
   .app{max-width:430px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
 
   /* ── header ── */
-  .hdr{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+  .hdr{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
   .logo{
     flex:0 0 auto;width:46px;height:46px;border-radius:14px;
     display:grid;place-items:center;
@@ -67,6 +67,31 @@
     font-size:11px;font-weight:800;letter-spacing:.04em;
   }
   .live i{width:6px;height:6px;border-radius:50%;background:var(--live);display:block;box-shadow:0 0 0 3px rgba(46,204,113,.18)}
+
+  /* ── 새로고침 버튼 ── */
+  .rf{
+    flex:0 0 auto;appearance:none;padding:0;width:34px;height:34px;border-radius:50%;
+    border:1px solid var(--line);background:#fff;color:#6E747C;
+    display:grid;place-items:center;cursor:pointer;
+    box-shadow:0 2px 8px rgba(34,38,43,.06);
+    transition:transform .12s,background .18s,color .18s,border-color .18s;
+  }
+  .rf svg{width:16px;height:16px;display:block}
+  .rf:active{transform:scale(.9)}
+  .rf[data-state="loading"]{background:var(--wood-soft);border-color:#EBDCC7;color:#A9803F}
+  .rf[data-state="loading"] svg{animation:rfspin .8s linear infinite}
+  @keyframes rfspin{to{transform:rotate(360deg)}}
+
+  /* ── 새로고침 알림(toast) ── */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:120;
+    transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    padding:10px 16px;border-radius:999px;background:rgba(30,33,38,.94);color:#FFF9EF;
+    font-size:12.5px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap;
+    box-shadow:0 10px 26px rgba(20,22,26,.26);
+    transition:opacity .22s ease,transform .22s ease;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ── tabs ── */
   .tabs{
@@ -339,7 +364,10 @@
   body.no-motion .sheet-bg,
   body.no-motion .tab,
   body.no-motion .check .bx,
-  body.no-motion .check .bx svg{transition:none}
+  body.no-motion .check .bx svg,
+  body.no-motion .rf,
+  body.no-motion .toast{transition:none}
+  body.no-motion .rf[data-state="loading"] svg{animation:none;opacity:.5}
 </style>
 </head>
 <body>
@@ -350,8 +378,11 @@
     <div class="hdr-txt">
       <h1>교육문화연구소 이룸</h1>
       <p>단무지 비서실 · 4개 파트 가동 중</p>
-      <div class="upd"><i></i><span>마지막 업데이트 · 11/29 09:46</span></div>
+      <div class="upd"><i></i><span>마지막 업데이트 · 11/29 09:51</span></div>
     </div>
+    <button class="rf" id="refreshBtn" type="button" aria-label="최신 버전 새로고침" title="최신 버전 새로고침">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08A6 6 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+    </button>
     <div class="live"><i></i>LIVE</div>
   </header>
 
@@ -791,6 +822,8 @@
   <p class="foot">교육문화연구소 이룸 · 단무지 비서실<br>구글 캘린더 일정을 함께 보고 있어요</p>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite">최신 버전을 불러왔어요</div>
+
 <!-- 공간 상세 시트 -->
 <div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
   <div class="sheet-bg" data-close></div>
@@ -833,6 +866,92 @@
   tabs.forEach(function (t) {
     t.addEventListener('click', function () { showTab(t.dataset.tab); });
   });
+
+  /* ───── 새로고침 (최신 배포본 다시 받기) ───── */
+  var rfBtn = document.getElementById('refreshBtn');
+  var toastEl = document.getElementById('toast');
+  var reloaded = false;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+
+  /* 브라우저 캐시(caches) 비우기 — Service Worker 가 있을 때만 의미가 있어요 */
+  function clearAllCaches() {
+    if (!window.caches || typeof caches.keys !== 'function') return Promise.resolve();
+    return caches.keys().then(function (keys) {
+      return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+    }).catch(function () {});
+  }
+
+  /* 등록된 Service Worker 가 있으면 업데이트 확인 */
+  function updateServiceWorkers() {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.getRegistrations) return Promise.resolve();
+    return navigator.serviceWorker.getRegistrations().then(function (regs) {
+      return Promise.all(regs.map(function (r) {
+        try { return r.update() || Promise.resolve(); } catch (e) { return Promise.resolve(); }
+      }));
+    }).catch(function () {});
+  }
+
+  /* 캐시를 우회해 index.html 부터 새로 받아오기 (localStorage 는 그대로 둠) */
+  function reloadFresh() {
+    if (reloaded) return;
+    reloaded = true;
+    var active = 'office';
+    tabs.forEach(function (t) {
+      if (t.getAttribute('aria-selected') === 'true') active = t.dataset.tab;
+    });
+    try {
+      sessionStorage.setItem('irum.reloaded.v1', String(Date.now()));
+      sessionStorage.setItem('irum.reloadTab.v1', active);
+    } catch (e) {}
+    try {
+      location.replace(location.pathname + '?t=' + Date.now() + (location.hash || ''));
+    } catch (e) {
+      location.reload(true);
+    }
+  }
+
+  var RF_MIN_MS = 520;   /* 버튼이 도는 걸 눈으로 볼 수 있는 최소 시간 */
+  var RF_MAX_MS = 3000;  /* 응답이 늦어도 이 시간이 지나면 그냥 다시 받는다 */
+
+  function doRefresh() {
+    if (rfBtn.dataset.state === 'loading') return;
+    if (navigator.onLine === false) {
+      showToast('인터넷 연결을 확인해 주세요');
+      return;
+    }
+    rfBtn.dataset.state = 'loading';
+    rfBtn.setAttribute('aria-busy', 'true');
+    var t0 = Date.now();
+    function go() {
+      setTimeout(reloadFresh, Math.max(0, RF_MIN_MS - (Date.now() - t0)));
+    }
+    var guard = setTimeout(reloadFresh, RF_MAX_MS);
+    Promise.all([updateServiceWorkers(), clearAllCaches()]).then(function () {
+      clearTimeout(guard); go();
+    }, function () {
+      clearTimeout(guard); go();
+    });
+  }
+  rfBtn.addEventListener('click', doRefresh);
+
+  /* 방금 새로고침한 경우 — 보던 탭으로 돌아가고 안내를 띄운다 */
+  var rfMark = 0;
+  try { rfMark = Number(sessionStorage.getItem('irum.reloaded.v1')) || 0; } catch (e) { rfMark = 0; }
+  if (rfMark && Date.now() - rfMark < 15000) {
+    var backTab = null;
+    try { backTab = sessionStorage.getItem('irum.reloadTab.v1'); } catch (e) { backTab = null; }
+    if (backTab && panes[backTab]) showTab(backTab);
+    try {
+      sessionStorage.removeItem('irum.reloaded.v1');
+      sessionStorage.removeItem('irum.reloadTab.v1');
+    } catch (e) {}
+    showToast('최신 버전을 불러왔어요');
+  }
 
   /* ───── 모션 토글 ───── */
   var motionChip = document.getElementById('motionChip');
