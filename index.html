@@ -127,6 +127,14 @@
   .card h2 .hl{background:linear-gradient(transparent 62%, #F7E3C6 62%)}
   .card .sub{margin:7px 0 0;font-size:13px;line-height:1.6;color:var(--muted);font-weight:500}
 
+  /* ── 오늘의 기운 ── */
+  .card.giun{background:linear-gradient(168deg,#F2F6EC,#FCFCF8 74%);border-color:#E2EAD9;padding:15px 16px}
+  .giun .gi-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .giun .gi-lb{font-size:12.5px;font-weight:800;color:#566B4A;letter-spacing:-0.02em}
+  .giun .gi-day{font-size:10.5px;font-weight:800;color:#7E6238;background:#F6EDE0;padding:3px 8px;border-radius:999px;letter-spacing:-0.01em}
+  .giun .gi-date{font-size:10.5px;font-weight:700;color:#9AA594;letter-spacing:-0.01em}
+  .giun .gi-tx{margin:8px 0 0;font-size:12.5px;line-height:1.62;color:#5E675A;font-weight:600;letter-spacing:-0.025em}
+
   /* ── chips ── */
   .chips{display:flex;gap:8px;margin-top:14px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none}
   .chips::-webkit-scrollbar{display:none}
@@ -435,6 +443,15 @@
           <span class="chip">가동 4파트</span>
           <span class="chip">비서 단무지</span>
         </div>
+      </div>
+
+      <div class="card giun">
+        <div class="gi-h">
+          <span class="gi-lb">🌿 오늘의 기운</span>
+          <span class="gi-day">경신일(庚申日)</span>
+          <span class="gi-date">12/12 토요일</span>
+        </div>
+        <p class="gi-tx">판단이 또렷해지고 집중력이 잘 모이는 날이에요. 어제 시험 뒤라 바깥 활동으로 힘 빼기보다 차분히 내일 시험 준비하고 숨 고르기에 좋습니다.</p>
       </div>
 
       <div class="office">
