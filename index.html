@@ -1215,14 +1215,14 @@
 
       row.appendChild(cell); row.appendChild(bd); row.appendChild(d2);
       box.appendChild(row);
-      if (dd >= 0 && nearest === null) nearest = { dd: dd, name: ex.name, time: ex.time };
+      if (dd >= 0 && nearest === null) nearest = { dd: dd, name: ex.name, time: ex.time, len: ex.len };
     });
     document.getElementById('examMeta').textContent = nearest === null
       ? '기말고사 완료'
       : nearest.dd > 0
         ? '가장 가까운 시험 D-' + nearest.dd
         : nearest.dd === 0
-          ? '오늘 ' + nearest.time + ' 시험'
+          ? '오늘 ' + (nearest.len.split('–')[1] || nearest.time) + ' 마감'
           : '기말고사 진행 중';
     paintDone();
   }
