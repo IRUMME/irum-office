@@ -1222,8 +1222,11 @@
     var box = document.getElementById('examList');
     box.textContent = '';
     var nearest = null;
+    var todayCnt = 0, todayLast = '';
     EXAMS.forEach(function (ex) {
       var dd = dayDiff(ex.date);
+      var tail = ex.len.split('–')[1] || ex.time;
+      if (dd === 0) { todayCnt++; todayLast = tail; }
       var row = document.createElement('div');
       row.className = 'exam';
       row.dataset.doneId = ex.id;
@@ -1255,7 +1258,7 @@
       : nearest.dd > 0
         ? '가장 가까운 시험 D-' + nearest.dd
         : nearest.dd === 0
-          ? '오늘 ' + (nearest.len.split('–')[1] || nearest.time) + ' 마감'
+          ? (todayCnt > 1 ? '오늘 ' + todayCnt + '건 · 마지막 ' + todayLast + ' 마감' : '오늘 ' + (nearest.len.split('–')[1] || nearest.time) + ' 마감')
           : '기말고사 진행 중';
     paintDone();
   }
