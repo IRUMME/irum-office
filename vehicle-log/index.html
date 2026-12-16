@@ -174,6 +174,17 @@
   ol.steps{margin:6px 0 10px;padding-left:20px}
   ol.steps li{margin:3px 0}
   code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#F1EFEA;padding:1px 5px;border-radius:5px;word-break:break-all}
+  .gps{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+  .gps[hidden]{display:none}
+  .gps.weak{background:var(--wood-soft);color:#A9803F}
+  .gps.bad{background:var(--red-soft);color:var(--red)}
+  .gps svg{width:14px;height:14px}
+  .chk{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;cursor:pointer}
+  .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:#22262B;flex:0 0 auto}
+  .chk span{font-size:14px;font-weight:700}
+  .chk small{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.5}
+  .info{font-size:12.5px;color:var(--blue);background:var(--blue-soft);border-radius:10px;padding:9px 11px;margin:-4px 0 12px;font-weight:600;line-height:1.5}
+  .info[hidden]{display:none}
   .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;transform:translate(-50%,14px);opacity:0;pointer-events:none;
     padding:10px 16px;border-radius:999px;background:rgba(30,33,38,.94);color:#fff;font-size:13px;font-weight:700;transition:.22s;white-space:nowrap}
   .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -202,6 +213,7 @@
       <span class="state"><i></i><span id="driveState">대기 중</span></span>
       <div class="odo"><span id="odoNow">0</span><small>km</small></div>
       <div class="sub" id="driveSub">현재 계기판 누적거리</div>
+      <div class="gps" id="gpsLine" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span id="gpsText"></span></div>
       <button class="big-btn" id="driveBtn">운행 시작</button>
       <div class="row-btns">
         <button class="ghost" id="quickAdd">직접 기록 추가</button>
@@ -309,18 +321,19 @@
     <div class="card">
       <h2>자동 기록 (차량 블루투스)</h2>
       <div class="help">
-        <p style="margin:0 0 8px">차량 블루투스에 <b>연결되면 운행 시작</b>, <b>연결이 끊기면 운행 종료</b>로 기록합니다. 아이폰 <b>단축어 앱의 자동화</b>가 시각과 위치를 파일에 적어 두고, 이 앱은 그 파일을 읽어 옵니다. 계기판 거리는 블루투스로 알 수 없으므로 종료 후 한 번 입력합니다.</p>
+        <p style="margin:0 0 8px">차량 블루투스에 <b>연결되면 운행 시작</b>, <b>연결이 끊기면 운행 종료</b>로 기록합니다. 아이폰 <b>단축어 앱의 자동화</b>가 시각과 위치를 파일에 적어 두고, 이 앱은 그 파일을 읽어 옵니다. 계기판 거리는 블루투스로 알 수 없으므로 종료 후 한 번 입력합니다. 위도·경도를 함께 적으면 출발·도착 사이 직선거리를 참고로 보여 줍니다.</p>
         <p style="margin:0"><b>자동화 ① 연결됨</b></p>
         <ol class="steps">
           <li>단축어 → 자동화 → ＋ → <b>블루투스</b> → 차량 기기 선택 → <b>연결됨</b> → <b>즉시 실행</b></li>
           <li>동작 <b>현재 위치 가져오기</b></li>
           <li>동작 <b>날짜 형식 지정</b>: 현재 날짜, 형식 <b>ISO 8601</b>, 시간 포함</li>
-          <li>동작 <b>텍스트</b>: <code>start|형식 지정된 날짜|현재 위치</code></li>
+          <li>동작 <b>위치 세부사항 가져오기</b>로 현재 위치의 <b>위도</b>, 다시 한 번 <b>경도</b></li>
+          <li>동작 <b>텍스트</b>: <code>start|형식 지정된 날짜|현재 위치|위도,경도</code></li>
           <li>동작 <b>텍스트 파일에 추가</b>: 파일 경로 <code>운행기록.txt</code>, 새 줄에 추가 켬</li>
         </ol>
         <p style="margin:0"><b>자동화 ② 연결 해제됨</b></p>
         <ol class="steps">
-          <li>같은 방법으로 만들고 <b>연결 해제됨</b>을 선택, 텍스트를 <code>end|형식 지정된 날짜|현재 위치</code>로</li>
+          <li>같은 방법으로 만들고 <b>연결 해제됨</b>을 선택, 텍스트를 <code>end|형식 지정된 날짜|현재 위치|위도,경도</code>로</li>
           <li>(선택) 끝에 <b>알림 보기</b> “운행 종료 — 계기판 km 입력”</li>
         </ol>
         <p style="margin:0 0 10px">파일은 iCloud Drive › Shortcuts 폴더에 쌓입니다. 앱에서 <b>자동 기록 가져오기</b>로 그 파일을 고르면 됩니다. 같은 파일을 여러 번 가져와도 중복되지 않으며, 3분 안에 끊겼다 다시 연결되면 한 번의 운행으로 합칩니다.</p>
@@ -345,6 +358,7 @@
       <div class="help">
         <p style="margin:0 0 8px"><b>설치</b> — Safari에서 이 페이지를 연 뒤 공유 버튼 → <b>홈 화면에 추가</b>. 이후 인터넷 없이도 열립니다.</p>
         <p style="margin:0 0 8px"><b>운행 시작/종료</b> — 출발할 때 ‘운행 시작’, 도착해서 ‘운행 종료’를 누르고 계기판 숫자만 입력하면 주행거리가 계산됩니다. 주행 전 거리는 직전 기록의 주행 후 거리로 자동 채워집니다.</p>
+        <p style="margin:0 0 8px"><b>GPS 거리 측정</b> — ‘운행 시작’에서 켜면 달린 경로를 따라 거리를 잽니다. 운행 중에는 앱을 화면에 켜 두어야 하며, 종료할 때 측정값으로 주행 후 거리가 채워집니다. GPS 값은 계기판과 1~3% 정도 차이 날 수 있으니 가끔 계기판과 맞춰 주세요.</p>
         <p style="margin:0 0 8px"><b>자동 기록</b> — 차량 블루투스 연결·해제로 시작·종료 시각을 남기려면 위 ‘자동 기록’ 카드의 단축어 설정을 따라 하세요.</p>
         <p style="margin:0"><b>업무사용비율</b> = (출·퇴근용 + 일반업무용) ÷ 총주행거리. 출퇴근도 업무용 사용거리에 포함됩니다(법인세법 시행령 제50조의2).</p>
       </div>
@@ -384,6 +398,7 @@
   </div>
   <div class="calc" id="tCalc"><span>주행거리</span><b id="tDist">0 km</b></div>
   <div class="warn" id="tWarn" hidden></div>
+  <div class="info" id="tHint" hidden></div>
   <label class="f"><span>운행 목적</span>
     <div class="seg">
       <label><input type="radio" name="tp" value="business"><span>일반업무</span></label>
@@ -425,6 +440,7 @@
     <label class="f"><span>출발지</span><input id="sFrom" list="placeList"></label>
     <label class="f"><span>도착지</span><input id="sTo" list="placeList"></label>
   </div>
+  <label class="chk"><input type="checkbox" id="sGps"><span>GPS로 주행거리 측정<small>운행 중에는 이 앱을 화면에 켜 두세요(거치대). 아이폰은 앱이 뒤로 가거나 화면이 꺼지면 GPS를 멈춥니다.</small></span></label>
   <button class="save" type="submit">출발</button>
 </form>
 
@@ -433,6 +449,7 @@
   <div class="grip"></div>
   <h3>운행 종료<button type="button" data-close>닫기</button></h3>
   <p class="help" id="eInfo" style="margin:-4px 0 12px"></p>
+  <div class="info" id="eGps" hidden></div>
   <label class="f"><span>주행 후 계기판(km)</span><input id="eOdo" inputmode="numeric" pattern="[0-9]*"></label>
   <div class="calc" id="eCalc"><span>주행거리</span><b id="eDist">0 km</b></div>
   <label class="f"><span>업무 내용 · 비고</span><input id="eNote"></label>
@@ -466,7 +483,7 @@ const DOW = ['일','월','화','수','목','금','토'];
 /* ───── 저장소 ───── */
 function blank() {
   return { vehicles: [], trips: [], active: null, activeVid: null,
-           settings: { dept: '', name: '', purpose: 'business' }, lastBackup: null,
+           settings: { dept: '', name: '', purpose: 'business', gps: true }, lastBackup: null,
            pending: [], autoSeen: [], autoLast: null };
 }
 let db;
@@ -557,6 +574,11 @@ function openTrip(t, pend) {
   $('#tDel').hidden = isNew;
   calcTrip();
   show($('#tripSheet'));
+  const h = $('#tHint');
+  if (pend && pend.lineKm != null) {
+    h.hidden = false;
+    h.textContent = `출발·도착 지점 사이 직선거리 ${pend.lineKm} km · 도로로는 대략 ${Math.round(pend.lineKm * 1.3)} km 안팎입니다. 들른 곳이 있거나 왕복이면 맞지 않으니 계기판 숫자를 넣어 주세요.`;
+  } else h.hidden = true;
   if (pend) setTimeout(() => $('#tEnd').focus(), 280);
 }
 function calcTrip() {
@@ -608,10 +630,18 @@ $('#driveBtn').onclick = () => {
   if (db.active && db.active.vid === db.activeVid) {
     const a = db.active;
     $('#eInfo').textContent = `${a.startTime} 출발 · 주행 전 ${fmt(a.startKm)} km · ${PURPOSE[a.purpose]}${a.to ? ' · ' + a.to : ''}`;
-    $('#eOdo').value = ''; $('#eNote').value = ''; calcEnd();
+    $('#eOdo').value = ''; $('#eNote').value = '';
+    const g = a.gps, gk = g ? g.m / 1000 : 0;
+    if (g && gk >= 0.5) {
+      $('#eOdo').value = a.startKm + Math.round(gk);
+      $('#eGps').hidden = false;
+      $('#eGps').textContent = `GPS 측정 ${gk.toFixed(1)} km로 채웠습니다${g.gaps ? ` (신호 끊김 ${g.gaps}회 — 끊긴 구간은 직선거리)` : ''}. 계기판 숫자와 다르면 고쳐 주세요.`;
+    } else { $('#eGps').hidden = !g; $('#eGps').textContent = g ? 'GPS로 측정된 거리가 없습니다. 계기판 숫자를 입력하세요.' : ''; }
+    calcEnd();
     show($('#endSheet')); setTimeout(() => $('#eOdo').focus(), 280);
   } else {
     $('#sOdo').value = lastOdo(); radio('sp', db.settings.purpose); $('#sFrom').value = lastPlace(); $('#sTo').value = '';
+    $('#sGps').checked = db.settings.gps !== false && !!navigator.geolocation;
     show($('#startSheet'));
   }
 };
@@ -620,9 +650,12 @@ $('#startSheet').onsubmit = e => {
   e.preventDefault();
   const s = num($('#sOdo').value); if (s == null) return toast('계기판 거리를 입력하세요');
   const now = new Date();
+  const useGps = $('#sGps').checked && !!navigator.geolocation;
+  db.settings.gps = $('#sGps').checked;
   db.active = { vid: db.activeVid, startKm: s, date: ymd(now), startTime: hm(now), startAt: now.getTime(),
-                purpose: radioVal('sp'), from: $('#sFrom').value.trim(), to: $('#sTo').value.trim() };
-  save(); hide(); render(); toast('운행을 시작했습니다');
+                purpose: radioVal('sp'), from: $('#sFrom').value.trim(), to: $('#sTo').value.trim(),
+                gps: useGps ? { m: 0, n: 0, gaps: 0, status: 'wait', last: null } : null };
+  save(); hide(); render(); toast(useGps ? '운행 시작 · GPS 측정 중' : '운행을 시작했습니다');
 };
 function calcEnd() {
   const e = num($('#eOdo').value), s = db.active?.startKm ?? 0;
@@ -639,18 +672,86 @@ $('#endSheet').onsubmit = e => {
   const st = db.settings;
   db.trips.push({ id: uid(), vid: a.vid, created: Date.now(), date: a.date, startTime: a.startTime, endTime: hm(new Date()),
     dept: st.dept, name: st.name, startKm: a.startKm, endKm: en, purpose: a.purpose, from: a.from, to: a.to,
-    note: $('#eNote').value.trim(), fuel: 0, toll: 0, park: 0 });
-  db.active = null; save(); hide(); render(); toast(`${fmt(en - a.startKm)} km 기록했습니다`);
+    note: $('#eNote').value.trim(), fuel: 0, toll: 0, park: 0,
+    gpsKm: a.gps ? Math.round(a.gps.m / 100) / 10 : null });
+  db.active = null; gpsStop(); save(); hide(); render(); toast(`${fmt(en - a.startKm)} km 기록했습니다`);
 };
 $('#eCancel').onclick = () => {
   if (!confirm('진행 중인 운행을 취소할까요? 기록되지 않습니다.')) return;
-  db.active = null; save(); hide(); render();
+  db.active = null; gpsStop(); save(); hide(); render();
 };
 setInterval(() => { if (db.active) renderElapsed(); }, 15000);
 function renderElapsed() {
   const a = db.active; if (!a) return;
   const m = Math.floor((Date.now() - a.startAt) / 60000);
   $('#driveSub').innerHTML = `${a.startTime} 출발 · <span class="elapsed">${m >= 60 ? Math.floor(m / 60) + '시간 ' : ''}${m % 60}분</span> 경과 · ${PURPOSE[a.purpose]}`;
+}
+
+/* ───── GPS 주행거리 측정 ───── */
+// 앱이 화면에 떠 있는 동안 위치를 받아 경로 길이를 누적한다.
+// 잡음 제거: 정확도 50m 초과 지점 버림, 15m(또는 정확도) 미만 이동은 정지로 봄, 순간 250km/h 이상 튐은 버림.
+const GPS = { watch: null, lock: null, saved: 0 };
+function hav(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const dLat = r(b.lat - a.lat), dLon = r(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function gpsStart() {
+  const a = db.active;
+  if (!a || !a.gps || GPS.watch != null || !navigator.geolocation) return;
+  GPS.watch = navigator.geolocation.watchPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  keepAwake();
+}
+function gpsStop() {
+  if (GPS.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(GPS.watch);
+  GPS.watch = null; releaseAwake();
+}
+function persistGps(force) {
+  const now = Date.now();
+  if (force || now - GPS.saved > 5000) { GPS.saved = now; save(); }
+}
+function onPos(p) {
+  const a = db.active; if (!a || !a.gps) return gpsStop();
+  const g = a.gps, c = p.coords, pt = { lat: c.latitude, lon: c.longitude, t: p.timestamp || Date.now() };
+  if (c.accuracy > 50) { g.status = 'weak'; renderGps(); return; }
+  g.status = 'ok';
+  if (!g.last) { g.last = pt; persistGps(true); renderGps(); return; }
+  const d = hav(g.last, pt), dt = Math.max(1, (pt.t - g.last.t) / 1000);
+  if (d < Math.max(15, c.accuracy)) { renderGps(); return; }
+  if (d / dt > 70 && dt < 60) { renderGps(); return; }   // 순간 튐
+  if (dt > 60 && d > 300) g.gaps = (g.gaps || 0) + 1;    // 앱이 뒤에 있던 구간: 직선거리로 메움
+  g.m += d; g.n = (g.n || 0) + 1; g.last = pt;
+  persistGps(); renderGps();
+}
+function onPosErr(err) {
+  const g = db.active?.gps; if (!g) return;
+  g.status = err.code === 1 ? 'denied' : 'weak';
+  if (err.code === 1) { gpsStop(); toast('위치 권한이 없어 GPS 측정을 못 합니다'); }
+  persistGps(true); renderGps();
+}
+async function keepAwake() {
+  try {
+    if ('wakeLock' in navigator && !GPS.lock && document.visibilityState === 'visible') {
+      GPS.lock = await navigator.wakeLock.request('screen');
+      GPS.lock.addEventListener('release', () => { GPS.lock = null; });
+    }
+  } catch { /* 지원하지 않으면 무시 */ }
+}
+function releaseAwake() { if (GPS.lock) GPS.lock.release().catch(() => {}); GPS.lock = null; }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && db.active?.gps) { gpsStart(); keepAwake(); renderGps(); }
+  if (document.visibilityState === 'hidden' && db.active?.gps) persistGps(true);
+});
+function renderGps() {
+  const a = db.active, el = $('#gpsLine');
+  const on = !!(a && a.vid === db.activeVid && a.gps);
+  el.hidden = !on; if (!on) return;
+  const g = a.gps, km = (g.m / 1000).toFixed(1);
+  const st = { wait: '신호 찾는 중', ok: '측정 중', weak: '신호 약함', denied: '위치 권한 없음' }[g.status] || '';
+  el.className = 'gps' + (g.status === 'denied' ? ' bad' : g.status !== 'ok' ? ' weak' : '');
+  $('#gpsText').textContent = `GPS ${km} km · ${st}${g.gaps ? ` · 끊김 ${g.gaps}` : ''}`;
+  if (g.status !== 'denied') $('#odoNow').textContent = fmt(a.startKm + Math.round(g.m / 1000));
 }
 
 /* ───── 차량 ───── */
@@ -711,13 +812,13 @@ function buildCsv(vid, year) {
   rows.push(['차종', v.model || '', '자동차등록번호', v.plate]);
   rows.push([]);
   rows.push(['사용일자(요일)', '부서', '성명', '주행 전 계기판의 거리(km)', '주행 후 계기판의 거리(km)', '주행거리(km)',
-             '출·퇴근용(km)', '일반 업무용(km)', '비고', '운행목적', '출발시각', '도착시각', '출발지', '도착지', '주유(원)', '통행료(원)', '주차·기타(원)']);
+             '출·퇴근용(km)', '일반 업무용(km)', '비고', '운행목적', '출발시각', '도착시각', '출발지', '도착지', '주유(원)', '통행료(원)', '주차·기타(원)', 'GPS 측정(km)']);
   for (const t of list) {
     const d = dist(t), dow = DOW[new Date(t.date + 'T00:00').getDay()];
     rows.push([`${t.date}(${dow})`, t.dept, t.name, t.startKm, t.endKm, d,
       t.purpose === 'commute' ? d : '', t.purpose === 'business' ? d : '',
       t.note || (t.purpose === 'private' ? '비업무' : ''), PURPOSE[t.purpose], t.startTime || '', t.endTime || '',
-      t.from || '', t.to || '', t.fuel || '', t.toll || '', t.park || '']);
+      t.from || '', t.to || '', t.fuel || '', t.toll || '', t.park || '', t.gpsKm ?? '']);
   }
   rows.push([]);
   rows.push(['과세기간 총주행 거리(km)', s.total]);
@@ -779,8 +880,13 @@ function parseAutoLog(text) {
     const type = /^(start|시작|연결|connect)/.test(k) ? 'start' : /^(end|stop|종료|해제|disconnect)/.test(k) ? 'end' : null;
     const at = parseWhen(parts[1]);
     if (!type || !at) continue;
-    const place = parts.slice(2).join(' ').replace(/\s+/g, ' ').trim().slice(0, 60);
-    ev.push({ type, at: at.getTime(), place, key: type + '@' + at.getTime() });
+    let ll = null; const rest = [];
+    for (const x of parts.slice(2)) {
+      const m = x.trim().match(/^(-?\d{1,3}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)$/);
+      if (m && !ll) ll = { lat: +m[1], lon: +m[2] }; else rest.push(x);
+    }
+    const place = rest.join(' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    ev.push({ type, at: at.getTime(), place, ll, key: type + '@' + at.getTime() });
   }
   return ev.sort((a, b) => a.at - b.at);
 }
@@ -800,9 +906,9 @@ function importAuto(text) {
     if (e.type === 'start') {
       if (cur && cur.end && e.at - cur.end <= MERGE_MS) { cur.end = null; cur.keys.push(e.key); continue; }
       if (cur && cur.end) trips.push(cur);
-      cur = { start: e.at, from: e.place, end: null, to: '', keys: [e.key] };
+      cur = { start: e.at, from: e.place, fromLL: e.ll, end: null, to: '', toLL: null, keys: [e.key] };
     } else if (cur) {
-      cur.end = e.at; cur.to = e.place; cur.keys.push(e.key);
+      cur.end = e.at; cur.to = e.place; cur.toLL = e.ll; cur.keys.push(e.key);
     }
   }
   let added = 0, startedNow = false;
@@ -814,7 +920,8 @@ function importAuto(text) {
     if (t.end - t.start < MIN_MS) continue;
     const s = new Date(t.start), e = new Date(t.end);
     db.pending.push({ id: uid(), vid: db.activeVid, date: ymd(s), startTime: hm(s), endTime: hm(e),
-                      from: shortPlace(t.from), to: shortPlace(t.to) });
+                      from: shortPlace(t.from), to: shortPlace(t.to),
+                      lineKm: t.fromLL && t.toLL ? Math.round(hav(t.fromLL, t.toLL) / 100) / 10 : null });
     added++;
   }
   // 아직 끝나지 않은 운행(마지막 시작만 있음) → 운행 중으로 표시
@@ -844,7 +951,7 @@ function renderPending() {
     const dow = DOW[new Date(p.date + 'T00:00').getDay()];
     const route = [p.from, p.to].filter(Boolean).join(' → ');
     return `<div class="pend" data-pend="${p.id}"><div class="mid"><b>${p.date.slice(5).replace('-', '/')}(${dow}) ${p.startTime}–${p.endTime}</b>
-      <span>${esc(route || '위치 정보 없음')}</span></div><span class="go">km 입력</span>
+      <span>${esc(route || '위치 정보 없음')}${p.lineKm != null ? ` · 직선 ${p.lineKm} km` : ''}</span></div><span class="go">km 입력</span>
       <button class="x" data-pend-del="${p.id}" aria-label="버리기">×</button></div>`;
   }).join('');
   $('#autoInfo').textContent = db.autoLast ? `마지막으로 가져온 때: ${ymd(new Date(db.autoLast))} ${hm(new Date(db.autoLast))}` : '';
@@ -856,7 +963,7 @@ function tripRow(t) {
   const d = dist(t);
   const route = [t.from, t.to].filter(Boolean).join(' → ');
   const title = t.note || route || PURPOSE[t.purpose];
-  const sub = `${fmt(t.startKm)} → ${fmt(t.endKm)} km${t.startTime ? ' · ' + t.startTime + (t.endTime ? '–' + t.endTime : '') : ''}${t.note && route ? ' · ' + route : ''}`;
+  const sub = `${fmt(t.startKm)} → ${fmt(t.endKm)} km${t.gpsKm != null ? ' (GPS ' + t.gpsKm + ')' : ''}${t.startTime ? ' · ' + t.startTime + (t.endTime ? '–' + t.endTime : '') : ''}${t.note && route ? ' · ' + route : ''}`;
   return `<div class="trip" data-id="${t.id}"><span class="tag ${t.purpose}">${PURPOSE[t.purpose]}</span>
     <div class="mid"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
     <div class="km">${fmt(d)}<small>km</small></div></div>`;
@@ -878,6 +985,8 @@ function render() {
   $('#driveBtn').textContent = running ? '운행 종료' : '운행 시작';
   $('#odoNow').textContent = fmt(running ? db.active.startKm : lastOdo());
   if (running) renderElapsed(); else $('#driveSub').textContent = v ? '현재 계기판 누적거리' : '설정에서 차량을 먼저 등록하세요';
+  if (db.active?.gps && db.active.gps.status !== 'denied') gpsStart(); else if (!db.active) gpsStop();
+  renderGps();
 
   const all = carTrips();
   const ym = today().slice(0, 7);
