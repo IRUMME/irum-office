@@ -163,6 +163,17 @@
   table.mt td:first-child,table.mt th:first-child{text-align:left;font-weight:700}
   table.mt tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
 
+  .pend{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .pend:first-of-type{border-top:0}
+  .pend .mid{flex:1;min-width:0}
+  .pend .mid b{display:block;font-size:14.5px;font-weight:700}
+  .pend .mid span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pend .go{flex:0 0 auto;font-size:12px;font-weight:800;color:#A9803F;background:var(--wood-soft);padding:6px 10px;border-radius:9px}
+  .pend .x{flex:0 0 auto;appearance:none;border:0;background:none;color:var(--muted);font-size:18px;padding:4px 6px;cursor:pointer}
+  .auto-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--wood);margin-right:5px;vertical-align:middle}
+  ol.steps{margin:6px 0 10px;padding-left:20px}
+  ol.steps li{margin:3px 0}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;background:#F1EFEA;padding:1px 5px;border-radius:5px;word-break:break-all}
   .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;transform:translate(-50%,14px);opacity:0;pointer-events:none;
     padding:10px 16px;border-radius:999px;background:rgba(30,33,38,.94);color:#fff;font-size:13px;font-weight:700;transition:.22s;white-space:nowrap}
   .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -194,7 +205,13 @@
       <button class="big-btn" id="driveBtn">운행 시작</button>
       <div class="row-btns">
         <button class="ghost" id="quickAdd">직접 기록 추가</button>
+        <button class="ghost" id="autoImport">자동 기록 가져오기</button>
       </div>
+    </div>
+
+    <div class="card" id="pendingCard" hidden>
+      <h2><span><span class="auto-dot"></span>자동 감지된 운행</span><small>계기판 km 입력 필요</small></h2>
+      <div id="pendingList"></div>
     </div>
 
     <div class="card">
@@ -290,6 +307,31 @@
       </label>
     </div>
     <div class="card">
+      <h2>자동 기록 (차량 블루투스)</h2>
+      <div class="help">
+        <p style="margin:0 0 8px">차량 블루투스에 <b>연결되면 운행 시작</b>, <b>연결이 끊기면 운행 종료</b>로 기록합니다. 아이폰 <b>단축어 앱의 자동화</b>가 시각과 위치를 파일에 적어 두고, 이 앱은 그 파일을 읽어 옵니다. 계기판 거리는 블루투스로 알 수 없으므로 종료 후 한 번 입력합니다.</p>
+        <p style="margin:0"><b>자동화 ① 연결됨</b></p>
+        <ol class="steps">
+          <li>단축어 → 자동화 → ＋ → <b>블루투스</b> → 차량 기기 선택 → <b>연결됨</b> → <b>즉시 실행</b></li>
+          <li>동작 <b>현재 위치 가져오기</b></li>
+          <li>동작 <b>날짜 형식 지정</b>: 현재 날짜, 형식 <b>ISO 8601</b>, 시간 포함</li>
+          <li>동작 <b>텍스트</b>: <code>start|형식 지정된 날짜|현재 위치</code></li>
+          <li>동작 <b>텍스트 파일에 추가</b>: 파일 경로 <code>운행기록.txt</code>, 새 줄에 추가 켬</li>
+        </ol>
+        <p style="margin:0"><b>자동화 ② 연결 해제됨</b></p>
+        <ol class="steps">
+          <li>같은 방법으로 만들고 <b>연결 해제됨</b>을 선택, 텍스트를 <code>end|형식 지정된 날짜|현재 위치</code>로</li>
+          <li>(선택) 끝에 <b>알림 보기</b> “운행 종료 — 계기판 km 입력”</li>
+        </ol>
+        <p style="margin:0 0 10px">파일은 iCloud Drive › Shortcuts 폴더에 쌓입니다. 앱에서 <b>자동 기록 가져오기</b>로 그 파일을 고르면 됩니다. 같은 파일을 여러 번 가져와도 중복되지 않으며, 3분 안에 끊겼다 다시 연결되면 한 번의 운행으로 합칩니다.</p>
+      </div>
+      <div class="row-btns" style="margin-top:0">
+        <button class="ghost" id="autoImport2">자동 기록 가져오기</button>
+      </div>
+      <p class="help muted" id="autoInfo" style="margin:8px 0 0"></p>
+    </div>
+    <input type="file" id="autoFile" accept=".txt,text/plain" hidden>
+    <div class="card">
       <h2>백업 · 복원</h2>
       <p class="help" style="margin:0 0 10px">기록은 이 아이폰 안에만 저장됩니다. 기기를 바꾸거나 앱을 지우기 전에 <b>백업 파일</b>을 ‘파일’ 앱이나 iCloud Drive에 저장해 두세요. <span id="lastBackup" class="muted"></span></p>
       <div class="row-btns">
@@ -303,6 +345,7 @@
       <div class="help">
         <p style="margin:0 0 8px"><b>설치</b> — Safari에서 이 페이지를 연 뒤 공유 버튼 → <b>홈 화면에 추가</b>. 이후 인터넷 없이도 열립니다.</p>
         <p style="margin:0 0 8px"><b>운행 시작/종료</b> — 출발할 때 ‘운행 시작’, 도착해서 ‘운행 종료’를 누르고 계기판 숫자만 입력하면 주행거리가 계산됩니다. 주행 전 거리는 직전 기록의 주행 후 거리로 자동 채워집니다.</p>
+        <p style="margin:0 0 8px"><b>자동 기록</b> — 차량 블루투스 연결·해제로 시작·종료 시각을 남기려면 위 ‘자동 기록’ 카드의 단축어 설정을 따라 하세요.</p>
         <p style="margin:0"><b>업무사용비율</b> = (출·퇴근용 + 일반업무용) ÷ 총주행거리. 출퇴근도 업무용 사용거리에 포함됩니다(법인세법 시행령 제50조의2).</p>
       </div>
     </div>
@@ -325,7 +368,7 @@
 <form class="sheet" id="tripSheet" autocomplete="off" novalidate>
   <div class="grip"></div>
   <h3><span id="tsTitle">운행 기록</span><button type="button" data-close>닫기</button></h3>
-  <input type="hidden" id="tId">
+  <input type="hidden" id="tId"><input type="hidden" id="tPending">
   <label class="f"><span>사용일자</span><input type="date" id="tDate" required></label>
   <div class="f2">
     <label class="f"><span>출발 시각</span><input type="time" id="tStartT"></label>
@@ -423,7 +466,8 @@ const DOW = ['일','월','화','수','목','금','토'];
 /* ───── 저장소 ───── */
 function blank() {
   return { vehicles: [], trips: [], active: null, activeVid: null,
-           settings: { dept: '', name: '', purpose: 'business' }, lastBackup: null };
+           settings: { dept: '', name: '', purpose: 'business' }, lastBackup: null,
+           pending: [], autoSeen: [], autoLast: null };
 }
 let db;
 try { db = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); }
@@ -483,12 +527,17 @@ function needCar() {
 }
 
 /* ───── 운행 기록 시트 ───── */
-function openTrip(t) {
+function openTrip(t, pend) {
   if (needCar()) return;
   const isNew = !t;
+  $('#tPending').value = pend?.id || '';
+  if (pend) t = null;
   const st = db.settings;
-  t = t || { date: today(), dept: st.dept, name: st.name, startKm: lastOdo(), endKm: null, purpose: st.purpose };
-  $('#tsTitle').textContent = isNew ? '운행 기록 추가' : '운행 기록 수정';
+  t = t || (pend
+    ? { date: pend.date, startTime: pend.startTime, endTime: pend.endTime, from: pend.from, to: pend.to,
+        dept: st.dept, name: st.name, startKm: odoBefore(pend.date, pend.startTime), endKm: null, purpose: st.purpose }
+    : { date: today(), dept: st.dept, name: st.name, startKm: lastOdo(), endKm: null, purpose: st.purpose });
+  $('#tsTitle').textContent = pend ? '자동 감지 운행 기록' : isNew ? '운행 기록 추가' : '운행 기록 수정';
   $('#tId').value = t.id || '';
   $('#tDate').value = t.date;
   $('#tStartT').value = t.startTime || '';
@@ -508,6 +557,7 @@ function openTrip(t) {
   $('#tDel').hidden = isNew;
   calcTrip();
   show($('#tripSheet'));
+  if (pend) setTimeout(() => $('#tEnd').focus(), 280);
 }
 function calcTrip() {
   const s = num($('#tStart').value), e = num($('#tEnd').value);
@@ -542,6 +592,8 @@ $('#tripSheet').onsubmit = e => {
     fuel: num($('#tFuel').value) || 0, toll: num($('#tToll').value) || 0, park: num($('#tPark').value) || 0,
   });
   if (!id) db.trips.push(t);
+  const pid = $('#tPending').value;
+  if (pid) db.pending = db.pending.filter(x => x.id !== pid);
   save(); hide(); render(); toast(id ? '수정했습니다' : `${fmt(en - s)} km 기록했습니다`);
 };
 $('#tDel').onclick = () => {
@@ -696,6 +748,108 @@ $('#restoreFile').onchange = async e => {
   } catch { toast('백업 파일을 읽지 못했습니다'); }
 };
 
+/* ───── 자동 기록 (단축어 블루투스 자동화) ───── */
+// 해당 시점 이전 마지막 주행 후 거리
+function odoBefore(date, time) {
+  const key = date + ' ' + (time || '99:99');
+  const prev = carTrips().filter(t => (t.date + ' ' + (t.endTime || t.startTime || '00:00')) <= key);
+  const v = car();
+  return prev.reduce((m, t) => Math.max(m, t.endKm ?? 0), v?.odo || 0);
+}
+function parseWhen(str) {
+  str = String(str || '').trim();
+  let d = new Date(str);
+  if (!isNaN(d)) return d;
+  // 2026. 12. 16. 오후 3:05 / 2026-12-16 15:05 등
+  const m = str.match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+?(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/i);
+  if (!m) return null;
+  let h = +m[5]; const ap = (m[4] || m[8] || '').toUpperCase();
+  if ((ap === '오후' || ap === 'PM') && h < 12) h += 12;
+  if ((ap === '오전' || ap === 'AM') && h === 12) h = 0;
+  d = new Date(+m[1], +m[2] - 1, +m[3], h, +m[6], +(m[7] || 0));
+  return isNaN(d) ? null : d;
+}
+function parseAutoLog(text) {
+  const ev = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(); if (!line) continue;
+    const parts = line.split('|');
+    if (parts.length < 2) continue;
+    const k = parts[0].trim().toLowerCase();
+    const type = /^(start|시작|연결|connect)/.test(k) ? 'start' : /^(end|stop|종료|해제|disconnect)/.test(k) ? 'end' : null;
+    const at = parseWhen(parts[1]);
+    if (!type || !at) continue;
+    const place = parts.slice(2).join(' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    ev.push({ type, at: at.getTime(), place, key: type + '@' + at.getTime() });
+  }
+  return ev.sort((a, b) => a.at - b.at);
+}
+function shortPlace(p) {
+  // 단축어 위치 출력(여러 줄 주소)에서 앞부분만
+  return (p || '').split(/,|\n/)[0].trim();
+}
+const MERGE_MS = 3 * 60 * 1000, MIN_MS = 60 * 1000;
+function importAuto(text) {
+  if (needCar()) return;
+  const seen = new Set(db.autoSeen);
+  const ev = parseAutoLog(text);
+  if (!ev.length) return toast('읽을 수 있는 기록이 없습니다');
+  // 시작-종료 짝 맞추기 (3분 이내 재연결은 한 운행으로)
+  const trips = []; let cur = null;
+  for (const e of ev) {
+    if (e.type === 'start') {
+      if (cur && cur.end && e.at - cur.end <= MERGE_MS) { cur.end = null; cur.keys.push(e.key); continue; }
+      if (cur && cur.end) trips.push(cur);
+      cur = { start: e.at, from: e.place, end: null, to: '', keys: [e.key] };
+    } else if (cur) {
+      cur.end = e.at; cur.to = e.place; cur.keys.push(e.key);
+    }
+  }
+  let added = 0, startedNow = false;
+  if (cur && cur.end) trips.push(cur);
+  for (const t of trips) {
+    if (t.keys.every(k => seen.has(k))) continue;
+    t.keys.forEach(k => seen.add(k));
+    if (db.active && db.active.auto && db.active.startAt === t.start) db.active = null;
+    if (t.end - t.start < MIN_MS) continue;
+    const s = new Date(t.start), e = new Date(t.end);
+    db.pending.push({ id: uid(), vid: db.activeVid, date: ymd(s), startTime: hm(s), endTime: hm(e),
+                      from: shortPlace(t.from), to: shortPlace(t.to) });
+    added++;
+  }
+  // 아직 끝나지 않은 운행(마지막 시작만 있음) → 운행 중으로 표시
+  if (cur && !cur.end && !cur.keys.every(k => seen.has(k)) && !db.active) {
+    const s = new Date(cur.start);
+    if (Date.now() - cur.start < 12 * 3600 * 1000) {
+      db.active = { vid: db.activeVid, startKm: lastOdo(), date: ymd(s), startTime: hm(s), startAt: cur.start,
+                    purpose: db.settings.purpose, from: shortPlace(cur.from), to: '', auto: true };
+      startedNow = true;
+    }
+    cur.keys.forEach(k => seen.add(k));
+  }
+  db.autoSeen = [...seen].slice(-800);
+  db.autoLast = Date.now();
+  save(); render();
+  toast(added ? `자동 감지 운행 ${added}건을 가져왔습니다` : startedNow ? '진행 중인 운행을 불러왔습니다' : '새 기록이 없습니다');
+}
+$('#autoImport').onclick = $('#autoImport2').onclick = () => { if (!needCar()) $('#autoFile').click(); };
+$('#autoFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { importAuto(await f.text()); } catch { toast('파일을 읽지 못했습니다'); }
+};
+function renderPending() {
+  const list = db.pending.filter(p => p.vid === db.activeVid).sort((a, b) => (a.date + a.startTime).localeCompare(b.date + b.startTime));
+  $('#pendingCard').hidden = !list.length;
+  $('#pendingList').innerHTML = list.map(p => {
+    const dow = DOW[new Date(p.date + 'T00:00').getDay()];
+    const route = [p.from, p.to].filter(Boolean).join(' → ');
+    return `<div class="pend" data-pend="${p.id}"><div class="mid"><b>${p.date.slice(5).replace('-', '/')}(${dow}) ${p.startTime}–${p.endTime}</b>
+      <span>${esc(route || '위치 정보 없음')}</span></div><span class="go">km 입력</span>
+      <button class="x" data-pend-del="${p.id}" aria-label="버리기">×</button></div>`;
+  }).join('');
+  $('#autoInfo').textContent = db.autoLast ? `마지막으로 가져온 때: ${ymd(new Date(db.autoLast))} ${hm(new Date(db.autoLast))}` : '';
+}
+
 /* ───── 화면 그리기 ───── */
 let viewMonth = today().slice(0, 7);
 function tripRow(t) {
@@ -781,6 +935,8 @@ function render() {
   radio('defp', db.settings.purpose);
   $('#lastBackup').textContent = db.lastBackup ? `마지막 백업: ${ymd(new Date(db.lastBackup))}` : '아직 백업한 적이 없습니다.';
 
+  renderPending();
+
   // 장소 자동완성
   const places = [...new Set(db.trips.flatMap(t => [t.from, t.to]).filter(Boolean))].slice(-40);
   $('#placeList').innerHTML = places.map(p => `<option value="${esc(p)}">`).join('');
@@ -789,6 +945,9 @@ $('#yearSel').onchange = render;
 $('#mPrev').onclick = () => { const [y, m] = viewMonth.split('-').map(Number); const d = new Date(y, m - 2, 1); viewMonth = ymd(d).slice(0, 7); render(); };
 $('#mNext').onclick = () => { const [y, m] = viewMonth.split('-').map(Number); const d = new Date(y, m, 1); viewMonth = ymd(d).slice(0, 7); render(); };
 document.addEventListener('click', e => {
+  const pd = e.target.closest('[data-pend-del]');
+  if (pd) { if (confirm('이 자동 감지 운행을 버릴까요?')) { db.pending = db.pending.filter(p => p.id !== pd.dataset.pendDel); save(); render(); } return; }
+  const pe = e.target.closest('[data-pend]'); if (pe) { openTrip(null, db.pending.find(p => p.id === pe.dataset.pend)); return; }
   const tr = e.target.closest('.trip'); if (tr) openTrip(db.trips.find(t => t.id === tr.dataset.id));
   const cr = e.target.closest('[data-car]'); if (cr) openCar(db.vehicles.find(v => v.id === cr.dataset.car));
 });
