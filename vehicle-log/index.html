@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="운행기록">
+<meta name="theme-color" content="#F6F3ED">
+<meta name="format-detection" content="telephone=no">
+<title>차량운행기록부</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+  :root{
+    --bg:#F6F3ED; --bg2:#EFEBE3; --card:#FFFFFF; --ink:#22262B; --ink2:#4A5058; --muted:#8A8F97;
+    --line:#EAE5DC; --wood:#B98A5C; --wood-soft:#F3E7D8; --sage:#7C8B6F; --sage-soft:#EDF1E8;
+    --red:#C8553D; --red-soft:#FBEAE5; --blue:#4E6E8E; --blue-soft:#E8EEF4;
+    --shadow:0 10px 30px rgba(34,38,43,.07); --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 60% at 50% 0%,#FFFDF9 0%,var(--bg) 45%,var(--bg2) 100%) fixed;
+    color:var(--ink);
+    font-family:'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;letter-spacing:-0.02em;min-height:100vh;
+  }
+  button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+  .app{max-width:480px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+
+  /* header */
+  .hdr{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+  .logo{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(160deg,#2B3037,#191C21);color:#FFF8EC;box-shadow:0 6px 16px rgba(25,28,33,.24)}
+  .logo svg{width:24px;height:24px}
+  .hdr-txt{flex:1;min-width:0}
+  .hdr-txt h1{margin:0;font-size:19px;font-weight:800;letter-spacing:-0.035em}
+  .hdr-txt p{margin:2px 0 0;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .car-sel{flex:0 0 auto;max-width:150px;appearance:none;border:1px solid var(--line);background:#fff;border-radius:999px;
+    padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);box-shadow:0 2px 8px rgba(34,38,43,.05)}
+
+  /* cards */
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+  .card h2{margin:0 0 12px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card h2 small{font-size:12px;font-weight:600;color:var(--muted)}
+  .muted{color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);font-size:13.5px;padding:26px 8px;line-height:1.6}
+
+  /* tab panes */
+  .pane{display:none}
+  .pane.on{display:block}
+
+  /* bottom nav */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(255,253,249,.92);
+    -webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);
+    border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .nav-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  .nav button{appearance:none;border:0;background:none;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:10.5px;font-weight:700;color:#9AA0A8;cursor:pointer}
+  .nav button svg{width:23px;height:23px}
+  .nav button[aria-selected="true"]{color:var(--ink)}
+
+  /* drive panel */
+  .drive{text-align:center;padding:22px 16px 18px}
+  .drive .state{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:800;
+    background:#F1EFEA;color:#7C828B}
+  .drive .state i{width:7px;height:7px;border-radius:50%;background:#B7BCC3}
+  .drive.running .state{background:#EAF8EF;color:#1E9E52}
+  .drive.running .state i{background:#2ECC71;box-shadow:0 0 0 3px rgba(46,204,113,.2);animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(46,204,113,.05)}}
+  .odo{font-size:40px;font-weight:800;letter-spacing:-0.04em;margin:14px 0 2px;font-variant-numeric:tabular-nums}
+  .odo small{font-size:16px;font-weight:700;color:var(--muted);margin-left:3px}
+  .drive .sub{font-size:12.5px;color:var(--muted);font-weight:600;min-height:18px}
+  .elapsed{font-variant-numeric:tabular-nums}
+  .big-btn{display:block;width:100%;margin-top:16px;appearance:none;border:0;border-radius:16px;padding:16px;font-size:16.5px;font-weight:800;
+    background:linear-gradient(160deg,#2B3037,#191C21);color:#FFF8EC;box-shadow:0 8px 20px rgba(25,28,33,.22);cursor:pointer}
+  .big-btn:active{transform:scale(.98)}
+  .drive.running .big-btn{background:linear-gradient(160deg,#D0654C,#B44A33);box-shadow:0 8px 20px rgba(180,74,51,.28)}
+  .ghost{appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+  .ghost:active{background:#F6F3ED}
+  .row-btns{display:flex;gap:8px;margin-top:10px}
+  .row-btns>*{flex:1}
+
+  /* stats mini */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .kpi{background:#FAF8F4;border-radius:14px;padding:11px 10px}
+  .kpi b{display:block;font-size:18px;font-weight:800;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:11px;color:var(--muted);font-weight:700}
+  .bar{height:10px;border-radius:999px;background:#F1EFEA;overflow:hidden;display:flex;margin:14px 0 8px}
+  .bar i{display:block;height:100%}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--ink2);font-weight:600}
+  .legend span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px;background:var(--c)}
+
+  /* trip list */
+  .month-bar{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 12px}
+  .month-bar b{font-size:17px;font-weight:800}
+  .arrow{appearance:none;border:1px solid var(--line);background:#fff;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink2)}
+  .arrow svg{width:16px;height:16px}
+  .day{font-size:12px;font-weight:800;color:var(--muted);margin:14px 4px 6px}
+  .trip{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}
+  .trip:first-of-type{border-top:0}
+  .tag{flex:0 0 auto;font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px}
+  .tag.business{background:var(--sage-soft);color:#5B6B4E}
+  .tag.commute{background:var(--blue-soft);color:var(--blue)}
+  .tag.private{background:var(--red-soft);color:var(--red)}
+  .trip .mid{flex:1;min-width:0}
+  .trip .mid b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .trip .mid span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+  .trip .km{flex:0 0 auto;text-align:right;font-weight:800;font-size:15.5px;font-variant-numeric:tabular-nums}
+  .trip .km small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+  .gap{font-size:11.5px;color:#A9803F;background:var(--wood-soft);border-radius:10px;padding:7px 10px;margin:6px 0;font-weight:600}
+
+  /* forms / sheet */
+  .sheet-bg{position:fixed;inset:0;z-index:90;background:rgba(25,28,33,.38);opacity:0;pointer-events:none;transition:opacity .2s}
+  .sheet-bg.on{opacity:1;pointer-events:auto}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:100;max-width:480px;margin:0 auto;background:#FFFDF9;border-radius:22px 22px 0 0;
+    padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    transform:translateY(105%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s .26s}
+  .sheet.on{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+  .f input[type=date],.f input[type=time]{min-height:48px;-webkit-appearance:none}
+  .grip{width:40px;height:5px;border-radius:9px;background:#DDD8CE;margin:0 auto 12px}
+  .sheet h3{margin:0 0 14px;font-size:18px;font-weight:800;display:flex;justify-content:space-between;align-items:center}
+  .sheet h3 button{appearance:none;border:0;background:none;color:var(--muted);font-size:14px;font-weight:700;cursor:pointer;padding:4px}
+  .f{display:block;margin-bottom:12px}
+  .f>span{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin:0 0 6px 2px}
+  .f input,.f select,.f textarea{width:100%;appearance:none;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font-size:16px;font-weight:600;outline:none}
+  .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--wood)}
+  .f textarea{min-height:64px;resize:vertical}
+  .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#F1EFEA;padding:4px;border-radius:13px}
+  .seg label{position:relative}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label span{display:block;text-align:center;padding:10px 0;border-radius:10px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+  .seg input:checked+span{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(34,38,43,.08)}
+  .calc{display:flex;justify-content:space-between;align-items:center;background:var(--sage-soft);border-radius:12px;padding:12px 14px;margin:2px 0 14px;font-weight:700;color:#5B6B4E;font-size:14px}
+  .calc b{font-size:19px;font-variant-numeric:tabular-nums}
+  .calc.bad{background:var(--red-soft);color:var(--red)}
+  .warn{font-size:12px;color:#A9803F;font-weight:600;margin:-6px 2px 12px;line-height:1.5}
+  details.more{margin:2px 0 12px}
+  details.more summary{font-size:13px;font-weight:800;color:var(--ink2);padding:6px 2px;cursor:pointer;list-style:none}
+  details.more summary::before{content:"＋ "}
+  details.more[open] summary::before{content:"－ "}
+  .save{width:100%;appearance:none;border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;background:linear-gradient(160deg,#2B3037,#191C21);color:#FFF8EC;cursor:pointer;margin-top:4px}
+  .del{width:100%;appearance:none;border:0;background:none;color:var(--red);font-weight:700;font-size:14px;padding:14px;cursor:pointer}
+
+  /* settings list */
+  .item{display:flex;align-items:center;gap:10px;padding:12px 2px;border-top:1px solid var(--line)}
+  .item:first-of-type{border-top:0}
+  .item .mid{flex:1;min-width:0}
+  .item .mid b{display:block;font-size:14.5px}
+  .item .mid span{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-top:2px}
+  .pill{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:7px;background:var(--wood-soft);color:#A9803F}
+  .help{font-size:12.5px;line-height:1.65;color:var(--ink2)}
+  .help b{color:var(--ink)}
+
+  .year-sel{appearance:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700}
+  table.mt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  table.mt th,table.mt td{padding:8px 4px;text-align:right;border-top:1px solid var(--line)}
+  table.mt th{font-size:11px;color:var(--muted);font-weight:800;border-top:0}
+  table.mt td:first-child,table.mt th:first-child{text-align:left;font-weight:700}
+  table.mt tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+
+  .toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));z-index:120;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    padding:10px 16px;border-radius:999px;background:rgba(30,33,38,.94);color:#fff;font-size:13px;font-weight:700;transition:.22s;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .fab{position:fixed;right:max(18px,calc(50% - 222px));bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;width:54px;height:54px;border-radius:50%;
+    border:0;background:linear-gradient(160deg,#2B3037,#191C21);color:#FFF8EC;box-shadow:0 10px 24px rgba(25,28,33,.3);display:grid;place-items:center;cursor:pointer}
+  .fab svg{width:24px;height:24px}
+  .fab[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M4 17v-4.5l2-5.2A2 2 0 0 1 7.9 6h8.2a2 2 0 0 1 1.9 1.3l2 5.2V17"/><path d="M4 12.5h16"/><circle cx="7.5" cy="17.5" r="1.7"/><circle cx="16.5" cy="17.5" r="1.7"/></svg>
+    </div>
+    <div class="hdr-txt">
+      <h1>차량운행기록부</h1>
+      <p id="hdrSub">업무용승용차 운행기록</p>
+    </div>
+    <select class="car-sel" id="carSel" aria-label="차량 선택"></select>
+  </header>
+
+  <!-- 운행 -->
+  <section class="pane on" id="pane-drive">
+    <div class="card drive" id="drivePanel">
+      <span class="state"><i></i><span id="driveState">대기 중</span></span>
+      <div class="odo"><span id="odoNow">0</span><small>km</small></div>
+      <div class="sub" id="driveSub">현재 계기판 누적거리</div>
+      <button class="big-btn" id="driveBtn">운행 시작</button>
+      <div class="row-btns">
+        <button class="ghost" id="quickAdd">직접 기록 추가</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>이번 달 <small id="monthLabel"></small></h2>
+      <div class="kpis">
+        <div class="kpi"><b id="kMonthKm">0</b><span>총 주행(km)</span></div>
+        <div class="kpi"><b id="kMonthBiz">0</b><span>업무용(km)</span></div>
+        <div class="kpi"><b id="kMonthRate">–</b><span>업무사용비율</span></div>
+      </div>
+      <div class="bar" id="monthBar"></div>
+      <div class="legend">
+        <span style="--c:var(--sage)">일반업무</span><span style="--c:var(--blue)">출·퇴근</span><span style="--c:var(--red)">비업무</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>최근 운행 <small><a href="#" id="seeAll" style="color:var(--wood);text-decoration:none">전체 보기</a></small></h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- 기록 -->
+  <section class="pane" id="pane-log">
+    <div class="month-bar">
+      <button class="arrow" id="mPrev" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <b id="mTitle"></b>
+      <button class="arrow" id="mNext" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><b id="lKm">0</b><span>총 주행(km)</span></div>
+        <div class="kpi"><b id="lBiz">0</b><span>업무용(km)</span></div>
+        <div class="kpi"><b id="lCnt">0</b><span>운행 횟수</span></div>
+      </div>
+    </div>
+    <div class="card"><div id="logList"></div></div>
+  </section>
+
+  <!-- 통계 -->
+  <section class="pane" id="pane-stats">
+    <div class="card">
+      <h2>과세기간 집계 <select class="year-sel" id="yearSel"></select></h2>
+      <div class="kpis">
+        <div class="kpi"><b id="yKm">0</b><span>총주행거리</span></div>
+        <div class="kpi"><b id="yBiz">0</b><span>업무용 사용거리</span></div>
+        <div class="kpi"><b id="yRate">–</b><span>업무사용비율</span></div>
+      </div>
+      <div class="bar" id="yearBar"></div>
+      <div class="legend">
+        <span style="--c:var(--sage)">일반업무</span><span style="--c:var(--blue)">출·퇴근</span><span style="--c:var(--red)">비업무</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>월별 내역</h2>
+      <table class="mt" id="monthTable"></table>
+    </div>
+    <div class="card">
+      <h2>비용</h2>
+      <div class="kpis">
+        <div class="kpi"><b id="cFuel">0</b><span>주유(원)</span></div>
+        <div class="kpi"><b id="cToll">0</b><span>통행료(원)</span></div>
+        <div class="kpi"><b id="cPark">0</b><span>주차·기타(원)</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>내보내기</h2>
+      <p class="help" style="margin:0 0 10px">국세청 <b>업무용승용차 운행기록부</b> 서식 순서(사용일자·부서·성명·주행 전/후 계기판 거리·주행거리·출퇴근용·일반업무용·비고)로 CSV를 만듭니다. 엑셀·한셀·Numbers에서 바로 열립니다.</p>
+      <div class="row-btns">
+        <button class="ghost" id="expYear">선택 연도 CSV</button>
+        <button class="ghost" id="expAll">전체 CSV</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 설정 -->
+  <section class="pane" id="pane-set">
+    <div class="card">
+      <h2>차량 <small><a href="#" id="addCar" style="color:var(--wood);text-decoration:none">＋ 추가</a></small></h2>
+      <div id="carList"></div>
+    </div>
+    <div class="card">
+      <h2>기본 사용자</h2>
+      <div class="f2">
+        <label class="f"><span>부서</span><input id="defDept" placeholder="예: 교육문화연구소"></label>
+        <label class="f"><span>성명</span><input id="defName" placeholder="예: 홍길동"></label>
+      </div>
+      <label class="f"><span>자주 쓰는 운행 목적(기본값)</span>
+        <div class="seg" id="defPurpose">
+          <label><input type="radio" name="defp" value="business" checked><span>일반업무</span></label>
+          <label><input type="radio" name="defp" value="commute"><span>출·퇴근</span></label>
+          <label><input type="radio" name="defp" value="private"><span>비업무</span></label>
+        </div>
+      </label>
+    </div>
+    <div class="card">
+      <h2>백업 · 복원</h2>
+      <p class="help" style="margin:0 0 10px">기록은 이 아이폰 안에만 저장됩니다. 기기를 바꾸거나 앱을 지우기 전에 <b>백업 파일</b>을 ‘파일’ 앱이나 iCloud Drive에 저장해 두세요. <span id="lastBackup" class="muted"></span></p>
+      <div class="row-btns">
+        <button class="ghost" id="backup">백업 파일 저장</button>
+        <button class="ghost" id="restoreBtn">백업에서 복원</button>
+      </div>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <h2>도움말</h2>
+      <div class="help">
+        <p style="margin:0 0 8px"><b>설치</b> — Safari에서 이 페이지를 연 뒤 공유 버튼 → <b>홈 화면에 추가</b>. 이후 인터넷 없이도 열립니다.</p>
+        <p style="margin:0 0 8px"><b>운행 시작/종료</b> — 출발할 때 ‘운행 시작’, 도착해서 ‘운행 종료’를 누르고 계기판 숫자만 입력하면 주행거리가 계산됩니다. 주행 전 거리는 직전 기록의 주행 후 거리로 자동 채워집니다.</p>
+        <p style="margin:0"><b>업무사용비율</b> = (출·퇴근용 + 일반업무용) ÷ 총주행거리. 출퇴근도 업무용 사용거리에 포함됩니다(법인세법 시행령 제50조의2).</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<button class="fab" id="fab" aria-label="기록 추가" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+
+<nav class="nav">
+  <div class="nav-in" role="tablist">
+    <button role="tab" data-tab="drive" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 14v6.5M10.2 11.2 4 9.5M13.8 11.2 20 9.5"/></svg>운행</button>
+    <button role="tab" data-tab="log" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg>기록</button>
+    <button role="tab" data-tab="stats" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16.5V11M12 16.5V6M17 16.5v-3.5"/></svg>통계</button>
+    <button role="tab" data-tab="set" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>설정</button>
+  </div>
+</nav>
+
+<!-- 기록 입력 시트 -->
+<div class="sheet-bg" id="sheetBg"></div>
+<form class="sheet" id="tripSheet" autocomplete="off" novalidate>
+  <div class="grip"></div>
+  <h3><span id="tsTitle">운행 기록</span><button type="button" data-close>닫기</button></h3>
+  <input type="hidden" id="tId">
+  <label class="f"><span>사용일자</span><input type="date" id="tDate" required></label>
+  <div class="f2">
+    <label class="f"><span>출발 시각</span><input type="time" id="tStartT"></label>
+    <label class="f"><span>도착 시각</span><input type="time" id="tEndT"></label>
+  </div>
+  <div class="f2">
+    <label class="f"><span>부서</span><input id="tDept"></label>
+    <label class="f"><span>성명</span><input id="tName"></label>
+  </div>
+  <div class="f2">
+    <label class="f"><span>주행 전 계기판(km)</span><input id="tStart" inputmode="numeric" pattern="[0-9]*"></label>
+    <label class="f"><span>주행 후 계기판(km)</span><input id="tEnd" inputmode="numeric" pattern="[0-9]*"></label>
+  </div>
+  <div class="calc" id="tCalc"><span>주행거리</span><b id="tDist">0 km</b></div>
+  <div class="warn" id="tWarn" hidden></div>
+  <label class="f"><span>운행 목적</span>
+    <div class="seg">
+      <label><input type="radio" name="tp" value="business"><span>일반업무</span></label>
+      <label><input type="radio" name="tp" value="commute"><span>출·퇴근</span></label>
+      <label><input type="radio" name="tp" value="private"><span>비업무</span></label>
+    </div>
+  </label>
+  <div class="f2">
+    <label class="f"><span>출발지</span><input id="tFrom" list="placeList"></label>
+    <label class="f"><span>도착지</span><input id="tTo" list="placeList"></label>
+  </div>
+  <label class="f"><span>업무 내용 · 비고</span><input id="tNote" placeholder="예: 서귀포시청 회의"></label>
+  <details class="more" id="tMore">
+    <summary>비용 (주유·통행료·주차)</summary>
+    <div class="f3" style="margin-top:8px">
+      <label class="f"><span>주유(원)</span><input id="tFuel" inputmode="numeric" pattern="[0-9]*"></label>
+      <label class="f"><span>통행료(원)</span><input id="tToll" inputmode="numeric" pattern="[0-9]*"></label>
+      <label class="f"><span>주차·기타</span><input id="tPark" inputmode="numeric" pattern="[0-9]*"></label>
+    </div>
+  </details>
+  <button class="save" type="submit">저장</button>
+  <button class="del" type="button" id="tDel" hidden>이 기록 삭제</button>
+</form>
+<datalist id="placeList"></datalist>
+
+<!-- 운행 시작 시트 -->
+<form class="sheet" id="startSheet" autocomplete="off" novalidate>
+  <div class="grip"></div>
+  <h3>운행 시작<button type="button" data-close>닫기</button></h3>
+  <label class="f"><span>주행 전 계기판(km)</span><input id="sOdo" inputmode="numeric" pattern="[0-9]*"></label>
+  <label class="f"><span>운행 목적</span>
+    <div class="seg">
+      <label><input type="radio" name="sp" value="business"><span>일반업무</span></label>
+      <label><input type="radio" name="sp" value="commute"><span>출·퇴근</span></label>
+      <label><input type="radio" name="sp" value="private"><span>비업무</span></label>
+    </div>
+  </label>
+  <div class="f2">
+    <label class="f"><span>출발지</span><input id="sFrom" list="placeList"></label>
+    <label class="f"><span>도착지</span><input id="sTo" list="placeList"></label>
+  </div>
+  <button class="save" type="submit">출발</button>
+</form>
+
+<!-- 운행 종료 시트 -->
+<form class="sheet" id="endSheet" autocomplete="off" novalidate>
+  <div class="grip"></div>
+  <h3>운행 종료<button type="button" data-close>닫기</button></h3>
+  <p class="help" id="eInfo" style="margin:-4px 0 12px"></p>
+  <label class="f"><span>주행 후 계기판(km)</span><input id="eOdo" inputmode="numeric" pattern="[0-9]*"></label>
+  <div class="calc" id="eCalc"><span>주행거리</span><b id="eDist">0 km</b></div>
+  <label class="f"><span>업무 내용 · 비고</span><input id="eNote"></label>
+  <button class="save" type="submit">도착 · 기록 저장</button>
+  <button class="del" type="button" id="eCancel">운행 취소(기록하지 않음)</button>
+</form>
+
+<!-- 차량 시트 -->
+<form class="sheet" id="carSheet" autocomplete="off" novalidate>
+  <div class="grip"></div>
+  <h3><span id="csTitle">차량 등록</span><button type="button" data-close>닫기</button></h3>
+  <input type="hidden" id="cId">
+  <label class="f"><span>차량번호</span><input id="cPlate" placeholder="예: 12가 3456"></label>
+  <label class="f"><span>차종</span><input id="cModel" placeholder="예: 아반떼"></label>
+  <label class="f"><span>등록 시점 계기판 누적거리(km)</span><input id="cOdo" inputmode="numeric" pattern="[0-9]*" placeholder="첫 기록의 주행 전 거리로 쓰입니다"></label>
+  <button class="save" type="submit">저장</button>
+  <button class="del" type="button" id="cDel" hidden>이 차량과 기록 모두 삭제</button>
+</form>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const KEY = 'vehicle-log/v1';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const PURPOSE = { business: '일반업무', commute: '출·퇴근', private: '비업무' };
+const DOW = ['일','월','화','수','목','금','토'];
+
+/* ───── 저장소 ───── */
+function blank() {
+  return { vehicles: [], trips: [], active: null, activeVid: null,
+           settings: { dept: '', name: '', purpose: 'business' }, lastBackup: null };
+}
+let db;
+try { db = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); }
+catch { db = blank(); }
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+// 저장공간을 '지속'으로 요청 (가능한 경우)
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ───── 유틸 ───── */
+const num = v => { const n = parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); return Number.isFinite(n) ? n : null; };
+const fmt = n => (n ?? 0).toLocaleString('ko-KR');
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const hm = d => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const today = () => ymd(new Date());
+const dist = t => Math.max(0, (t.endKm ?? 0) - (t.startKm ?? 0));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(msg) {
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1900);
+}
+const car = () => db.vehicles.find(v => v.id === db.activeVid) || null;
+const carTrips = (vid = db.activeVid) => db.trips.filter(t => t.vid === vid)
+  .sort((a, b) => a.date.localeCompare(b.date) || (a.startKm - b.startKm) || (a.startTime || '').localeCompare(b.startTime || ''));
+function lastOdo(vid = db.activeVid) {
+  const v = db.vehicles.find(x => x.id === vid); if (!v) return 0;
+  return carTrips(vid).reduce((m, t) => Math.max(m, t.endKm ?? 0), v.odo || 0);
+}
+function sumUp(list) {
+  const s = { total: 0, business: 0, commute: 0, private: 0, fuel: 0, toll: 0, park: 0, n: list.length };
+  for (const t of list) { const d = dist(t); s.total += d; s[t.purpose] += d; s.fuel += t.fuel || 0; s.toll += t.toll || 0; s.park += t.park || 0; }
+  s.biz = s.business + s.commute;
+  s.rate = s.total ? s.biz / s.total : null;
+  return s;
+}
+const pct = r => r == null ? '–' : (Math.round(r * 1000) / 10) + '%';
+function drawBar(el, s) {
+  el.innerHTML = s.total ? ['business:var(--sage)', 'commute:var(--blue)', 'private:var(--red)'].map(x => {
+    const [k, c] = x.split(':'); return `<i style="width:${s[k] / s.total * 100}%;background:${c}"></i>`;
+  }).join('') : '';
+}
+
+/* ───── 시트 ───── */
+let openSheet = null;
+function show(sheet) { openSheet = sheet; $('#sheetBg').classList.add('on'); sheet.classList.add('on'); }
+function hide() { if (!openSheet) return; openSheet.classList.remove('on'); $('#sheetBg').classList.remove('on'); document.activeElement?.blur(); openSheet = null; }
+$('#sheetBg').onclick = hide;
+$$('[data-close]').forEach(b => b.onclick = hide);
+const radio = (name, val) => { const r = document.querySelector(`input[name="${name}"][value="${val}"]`); if (r) r.checked = true; };
+const radioVal = name => document.querySelector(`input[name="${name}"]:checked`)?.value || 'business';
+
+function needCar() {
+  if (car()) return false;
+  toast('먼저 차량을 등록하세요'); openCar(); return true;
+}
+
+/* ───── 운행 기록 시트 ───── */
+function openTrip(t) {
+  if (needCar()) return;
+  const isNew = !t;
+  const st = db.settings;
+  t = t || { date: today(), dept: st.dept, name: st.name, startKm: lastOdo(), endKm: null, purpose: st.purpose };
+  $('#tsTitle').textContent = isNew ? '운행 기록 추가' : '운행 기록 수정';
+  $('#tId').value = t.id || '';
+  $('#tDate').value = t.date;
+  $('#tStartT').value = t.startTime || '';
+  $('#tEndT').value = t.endTime || '';
+  $('#tDept').value = t.dept || '';
+  $('#tName').value = t.name || '';
+  $('#tStart').value = t.startKm ?? '';
+  $('#tEnd').value = t.endKm ?? '';
+  radio('tp', t.purpose || 'business');
+  $('#tFrom').value = t.from || '';
+  $('#tTo').value = t.to || '';
+  $('#tNote').value = t.note || '';
+  $('#tFuel').value = t.fuel || '';
+  $('#tToll').value = t.toll || '';
+  $('#tPark').value = t.park || '';
+  $('#tMore').open = !!(t.fuel || t.toll || t.park);
+  $('#tDel').hidden = isNew;
+  calcTrip();
+  show($('#tripSheet'));
+}
+function calcTrip() {
+  const s = num($('#tStart').value), e = num($('#tEnd').value);
+  const bad = s != null && e != null && e < s;
+  $('#tCalc').classList.toggle('bad', bad);
+  $('#tDist').textContent = bad ? '주행 후 < 주행 전' : (s != null && e != null ? fmt(e - s) + ' km' : '– km');
+  // 직전 기록과 이어지지 않으면 안내
+  const id = $('#tId').value, date = $('#tDate').value;
+  const prev = carTrips().filter(t => t.id !== id && (t.date < date || (t.date === date && (t.endKm ?? 0) <= (s ?? 0))))
+    .sort((a, b) => (a.endKm ?? 0) - (b.endKm ?? 0)).pop();
+  const w = $('#tWarn');
+  if (prev && s != null && prev.endKm != null && s !== prev.endKm) {
+    w.hidden = false;
+    w.textContent = `직전 기록(${prev.date.slice(5).replace('-', '/')})의 주행 후 거리는 ${fmt(prev.endKm)} km입니다. ${s > prev.endKm ? fmt(s - prev.endKm) + ' km가 기록에서 빠집니다.' : '거리가 겹칩니다.'}`;
+  } else w.hidden = true;
+}
+['#tStart', '#tEnd', '#tDate'].forEach(s => $(s).addEventListener('input', calcTrip));
+
+$('#tripSheet').onsubmit = e => {
+  e.preventDefault();
+  const s = num($('#tStart').value), en = num($('#tEnd').value);
+  if (!$('#tDate').value) return toast('사용일자를 입력하세요');
+  if (s == null || en == null) return toast('계기판 거리를 입력하세요');
+  if (en < s) return toast('주행 후 거리가 주행 전보다 작습니다');
+  const id = $('#tId').value;
+  const t = id ? db.trips.find(x => x.id === id) : { id: uid(), vid: db.activeVid, created: Date.now() };
+  Object.assign(t, {
+    date: $('#tDate').value, startTime: $('#tStartT').value, endTime: $('#tEndT').value,
+    dept: $('#tDept').value.trim(), name: $('#tName').value.trim(),
+    startKm: s, endKm: en, purpose: radioVal('tp'),
+    from: $('#tFrom').value.trim(), to: $('#tTo').value.trim(), note: $('#tNote').value.trim(),
+    fuel: num($('#tFuel').value) || 0, toll: num($('#tToll').value) || 0, park: num($('#tPark').value) || 0,
+  });
+  if (!id) db.trips.push(t);
+  save(); hide(); render(); toast(id ? '수정했습니다' : `${fmt(en - s)} km 기록했습니다`);
+};
+$('#tDel').onclick = () => {
+  const id = $('#tId').value;
+  if (!confirm('이 운행 기록을 삭제할까요?')) return;
+  db.trips = db.trips.filter(t => t.id !== id); save(); hide(); render(); toast('삭제했습니다');
+};
+
+/* ───── 운행 시작 / 종료 ───── */
+$('#driveBtn').onclick = () => {
+  if (needCar()) return;
+  if (db.active && db.active.vid === db.activeVid) {
+    const a = db.active;
+    $('#eInfo').textContent = `${a.startTime} 출발 · 주행 전 ${fmt(a.startKm)} km · ${PURPOSE[a.purpose]}${a.to ? ' · ' + a.to : ''}`;
+    $('#eOdo').value = ''; $('#eNote').value = ''; calcEnd();
+    show($('#endSheet')); setTimeout(() => $('#eOdo').focus(), 280);
+  } else {
+    $('#sOdo').value = lastOdo(); radio('sp', db.settings.purpose); $('#sFrom').value = lastPlace(); $('#sTo').value = '';
+    show($('#startSheet'));
+  }
+};
+function lastPlace() { const l = carTrips(); return l.length ? (l[l.length - 1].to || '') : ''; }
+$('#startSheet').onsubmit = e => {
+  e.preventDefault();
+  const s = num($('#sOdo').value); if (s == null) return toast('계기판 거리를 입력하세요');
+  const now = new Date();
+  db.active = { vid: db.activeVid, startKm: s, date: ymd(now), startTime: hm(now), startAt: now.getTime(),
+                purpose: radioVal('sp'), from: $('#sFrom').value.trim(), to: $('#sTo').value.trim() };
+  save(); hide(); render(); toast('운행을 시작했습니다');
+};
+function calcEnd() {
+  const e = num($('#eOdo').value), s = db.active?.startKm ?? 0;
+  const bad = e != null && e < s;
+  $('#eCalc').classList.toggle('bad', bad);
+  $('#eDist').textContent = e == null ? '– km' : bad ? '주행 전보다 작습니다' : fmt(e - s) + ' km';
+}
+$('#eOdo').addEventListener('input', calcEnd);
+$('#endSheet').onsubmit = e => {
+  e.preventDefault();
+  const a = db.active, en = num($('#eOdo').value);
+  if (en == null) return toast('주행 후 계기판 거리를 입력하세요');
+  if (en < a.startKm) return toast('주행 후 거리가 주행 전보다 작습니다');
+  const st = db.settings;
+  db.trips.push({ id: uid(), vid: a.vid, created: Date.now(), date: a.date, startTime: a.startTime, endTime: hm(new Date()),
+    dept: st.dept, name: st.name, startKm: a.startKm, endKm: en, purpose: a.purpose, from: a.from, to: a.to,
+    note: $('#eNote').value.trim(), fuel: 0, toll: 0, park: 0 });
+  db.active = null; save(); hide(); render(); toast(`${fmt(en - a.startKm)} km 기록했습니다`);
+};
+$('#eCancel').onclick = () => {
+  if (!confirm('진행 중인 운행을 취소할까요? 기록되지 않습니다.')) return;
+  db.active = null; save(); hide(); render();
+};
+setInterval(() => { if (db.active) renderElapsed(); }, 15000);
+function renderElapsed() {
+  const a = db.active; if (!a) return;
+  const m = Math.floor((Date.now() - a.startAt) / 60000);
+  $('#driveSub').innerHTML = `${a.startTime} 출발 · <span class="elapsed">${m >= 60 ? Math.floor(m / 60) + '시간 ' : ''}${m % 60}분</span> 경과 · ${PURPOSE[a.purpose]}`;
+}
+
+/* ───── 차량 ───── */
+function openCar(v) {
+  $('#csTitle').textContent = v ? '차량 수정' : '차량 등록';
+  $('#cId').value = v?.id || ''; $('#cPlate').value = v?.plate || ''; $('#cModel').value = v?.model || ''; $('#cOdo').value = v?.odo ?? '';
+  $('#cDel').hidden = !v;
+  show($('#carSheet'));
+}
+$('#carSheet').onsubmit = e => {
+  e.preventDefault();
+  const plate = $('#cPlate').value.trim(); if (!plate) return toast('차량번호를 입력하세요');
+  const id = $('#cId').value;
+  const v = id ? db.vehicles.find(x => x.id === id) : { id: uid() };
+  Object.assign(v, { plate, model: $('#cModel').value.trim(), odo: num($('#cOdo').value) || 0 });
+  if (!id) { db.vehicles.push(v); db.activeVid = v.id; }
+  save(); hide(); render(); toast('저장했습니다');
+};
+$('#cDel').onclick = () => {
+  const id = $('#cId').value, n = db.trips.filter(t => t.vid === id).length;
+  if (!confirm(`이 차량과 운행 기록 ${n}건을 모두 삭제할까요?`)) return;
+  db.vehicles = db.vehicles.filter(v => v.id !== id); db.trips = db.trips.filter(t => t.vid !== id);
+  if (db.active?.vid === id) db.active = null;
+  if (db.activeVid === id) db.activeVid = db.vehicles[0]?.id || null;
+  save(); hide(); render();
+};
+$('#addCar').onclick = e => { e.preventDefault(); openCar(); };
+$('#carSel').onchange = e => {
+  if (e.target.value === '__add') { e.target.value = db.activeVid || ''; openCar(); return; }
+  db.activeVid = e.target.value; save(); render();
+};
+
+/* ───── 설정 ───── */
+$('#defDept').oninput = e => { db.settings.dept = e.target.value; save(); };
+$('#defName').oninput = e => { db.settings.name = e.target.value; save(); };
+$$('input[name="defp"]').forEach(r => r.onchange = () => { db.settings.purpose = radioVal('defp'); save(); });
+
+/* ───── 파일 내보내기 (iOS 공유 시트 우선) ───── */
+async function saveFile(name, text, type) {
+  const blob = new Blob([text], { type });
+  const file = new File([blob], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return true; }
+    catch (err) { if (err.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  return true;
+}
+const csvCell = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+function buildCsv(vid, year) {
+  const v = db.vehicles.find(x => x.id === vid);
+  const list = carTrips(vid).filter(t => !year || t.date.startsWith(String(year)));
+  const s = sumUp(list);
+  const rows = [];
+  rows.push(['업무용승용차 운행기록부']);
+  rows.push(['과세기간', year ? `${year}-01-01 ~ ${year}-12-31` : '전체']);
+  rows.push(['차종', v.model || '', '자동차등록번호', v.plate]);
+  rows.push([]);
+  rows.push(['사용일자(요일)', '부서', '성명', '주행 전 계기판의 거리(km)', '주행 후 계기판의 거리(km)', '주행거리(km)',
+             '출·퇴근용(km)', '일반 업무용(km)', '비고', '운행목적', '출발시각', '도착시각', '출발지', '도착지', '주유(원)', '통행료(원)', '주차·기타(원)']);
+  for (const t of list) {
+    const d = dist(t), dow = DOW[new Date(t.date + 'T00:00').getDay()];
+    rows.push([`${t.date}(${dow})`, t.dept, t.name, t.startKm, t.endKm, d,
+      t.purpose === 'commute' ? d : '', t.purpose === 'business' ? d : '',
+      t.note || (t.purpose === 'private' ? '비업무' : ''), PURPOSE[t.purpose], t.startTime || '', t.endTime || '',
+      t.from || '', t.to || '', t.fuel || '', t.toll || '', t.park || '']);
+  }
+  rows.push([]);
+  rows.push(['과세기간 총주행 거리(km)', s.total]);
+  rows.push(['과세기간 업무용 사용거리(km)', s.biz, '출·퇴근용', s.commute, '일반 업무용', s.business]);
+  rows.push(['업무사용비율(%)', s.rate == null ? '' : (Math.round(s.rate * 1000) / 10)]);
+  // UTF-8 BOM: 엑셀에서 한글이 깨지지 않도록
+  return '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+}
+async function exportCsv(year) {
+  const v = car(); if (!v) return toast('차량이 없습니다');
+  const ok = await saveFile(`운행기록부_${v.plate.replace(/\s/g, '')}_${year || '전체'}.csv`, buildCsv(v.id, year), 'text/csv');
+  if (ok) toast('CSV를 만들었습니다');
+}
+$('#expYear').onclick = () => exportCsv($('#yearSel').value);
+$('#expAll').onclick = () => exportCsv(null);
+$('#backup').onclick = async () => {
+  const ok = await saveFile(`운행기록부_백업_${today()}.json`, JSON.stringify({ app: 'vehicle-log', version: 1, exported: new Date().toISOString(), data: db }, null, 1), 'application/json');
+  if (ok) { db.lastBackup = Date.now(); save(); render(); toast('백업 파일을 만들었습니다'); }
+};
+$('#restoreBtn').onclick = () => $('#restoreFile').click();
+$('#restoreFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()), d = j.data || j;
+    if (!Array.isArray(d.vehicles) || !Array.isArray(d.trips)) throw new Error('형식');
+    if (!confirm(`차량 ${d.vehicles.length}대, 기록 ${d.trips.length}건으로 바꿀까요? 지금 기록은 지워집니다.`)) return;
+    db = Object.assign(blank(), d); save(); render(); toast('복원했습니다');
+  } catch { toast('백업 파일을 읽지 못했습니다'); }
+};
+
+/* ───── 화면 그리기 ───── */
+let viewMonth = today().slice(0, 7);
+function tripRow(t) {
+  const d = dist(t);
+  const route = [t.from, t.to].filter(Boolean).join(' → ');
+  const title = t.note || route || PURPOSE[t.purpose];
+  const sub = `${fmt(t.startKm)} → ${fmt(t.endKm)} km${t.startTime ? ' · ' + t.startTime + (t.endTime ? '–' + t.endTime : '') : ''}${t.note && route ? ' · ' + route : ''}`;
+  return `<div class="trip" data-id="${t.id}"><span class="tag ${t.purpose}">${PURPOSE[t.purpose]}</span>
+    <div class="mid"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
+    <div class="km">${fmt(d)}<small>km</small></div></div>`;
+}
+function render() {
+  // 차량 선택
+  const sel = $('#carSel');
+  sel.innerHTML = (db.vehicles.length ? db.vehicles.map(v => `<option value="${v.id}">${esc(v.plate)}</option>`).join('') : '<option value="">차량 없음</option>')
+    + '<option value="__add">＋ 차량 추가</option>';
+  if (!car() && db.vehicles[0]) db.activeVid = db.vehicles[0].id;
+  sel.value = db.activeVid || '';
+  const v = car();
+  $('#hdrSub').textContent = v ? [v.model, v.plate].filter(Boolean).join(' · ') : '차량을 등록하세요';
+
+  // 운행 패널
+  const running = !!(db.active && db.active.vid === db.activeVid);
+  $('#drivePanel').classList.toggle('running', running);
+  $('#driveState').textContent = running ? '운행 중' : '대기 중';
+  $('#driveBtn').textContent = running ? '운행 종료' : '운행 시작';
+  $('#odoNow').textContent = fmt(running ? db.active.startKm : lastOdo());
+  if (running) renderElapsed(); else $('#driveSub').textContent = v ? '현재 계기판 누적거리' : '설정에서 차량을 먼저 등록하세요';
+
+  const all = carTrips();
+  const ym = today().slice(0, 7);
+  const ms = sumUp(all.filter(t => t.date.startsWith(ym)));
+  $('#monthLabel').textContent = `${+ym.slice(5)}월`;
+  $('#kMonthKm').textContent = fmt(ms.total); $('#kMonthBiz').textContent = fmt(ms.biz); $('#kMonthRate').textContent = pct(ms.rate);
+  drawBar($('#monthBar'), ms);
+  const recent = all.slice(-5).reverse();
+  $('#recent').innerHTML = recent.length ? recent.map(t => `<div class="day" style="margin-top:8px">${t.date.slice(5).replace('-', '/')} (${DOW[new Date(t.date + 'T00:00').getDay()]})</div>` + tripRow(t)).join('')
+    : '<div class="empty">아직 기록이 없습니다.<br>‘운행 시작’을 누르거나 직접 추가하세요.</div>';
+
+  // 월별 기록
+  const [y, m] = viewMonth.split('-').map(Number);
+  $('#mTitle').textContent = `${y}년 ${m}월`;
+  const mlist = all.filter(t => t.date.startsWith(viewMonth));
+  const mls = sumUp(mlist);
+  $('#lKm').textContent = fmt(mls.total); $('#lBiz').textContent = fmt(mls.biz); $('#lCnt').textContent = fmt(mls.n);
+  if (!mlist.length) $('#logList').innerHTML = '<div class="empty">이 달의 기록이 없습니다.</div>';
+  else {
+    let html = '', curDay = '', prevEnd = null;
+    const before = all.filter(t => t.date < viewMonth + '-01'); if (before.length) prevEnd = before[before.length - 1].endKm;
+    for (const t of mlist) {
+      if (prevEnd != null && t.startKm !== prevEnd) html += `<div class="gap">계기판 ${fmt(prevEnd)} → ${fmt(t.startKm)} km: ${t.startKm > prevEnd ? fmt(t.startKm - prevEnd) + ' km 기록 누락' : '거리 겹침'}</div>`;
+      if (t.date !== curDay) { curDay = t.date; html += `<div class="day">${+t.date.slice(8)}일 ${DOW[new Date(t.date + 'T00:00').getDay()]}요일</div>`; }
+      html += tripRow(t); prevEnd = t.endKm;
+    }
+    $('#logList').innerHTML = html;
+  }
+
+  // 통계
+  const years = [...new Set(all.map(t => t.date.slice(0, 4)).concat(today().slice(0, 4)))].sort().reverse();
+  const ys = $('#yearSel'), keep = ys.value;
+  ys.innerHTML = years.map(x => `<option>${x}</option>`).join('');
+  ys.value = years.includes(keep) ? keep : years[0];
+  const yl = all.filter(t => t.date.startsWith(ys.value)), yS = sumUp(yl);
+  $('#yKm').textContent = fmt(yS.total); $('#yBiz').textContent = fmt(yS.biz); $('#yRate').textContent = pct(yS.rate);
+  drawBar($('#yearBar'), yS);
+  $('#cFuel').textContent = fmt(yS.fuel); $('#cToll').textContent = fmt(yS.toll); $('#cPark').textContent = fmt(yS.park);
+  let tb = '<tr><th>월</th><th>총주행</th><th>업무</th><th>출퇴근</th><th>비업무</th><th>비율</th></tr>';
+  for (let i = 1; i <= 12; i++) {
+    const s = sumUp(yl.filter(t => +t.date.slice(5, 7) === i)); if (!s.n) continue;
+    tb += `<tr><td>${i}월</td><td>${fmt(s.total)}</td><td>${fmt(s.business)}</td><td>${fmt(s.commute)}</td><td>${fmt(s.private)}</td><td>${pct(s.rate)}</td></tr>`;
+  }
+  tb += `<tr class="sum"><td>합계</td><td>${fmt(yS.total)}</td><td>${fmt(yS.business)}</td><td>${fmt(yS.commute)}</td><td>${fmt(yS.private)}</td><td>${pct(yS.rate)}</td></tr>`;
+  $('#monthTable').innerHTML = tb;
+
+  // 설정
+  $('#carList').innerHTML = db.vehicles.length ? db.vehicles.map(x => {
+    const n = db.trips.filter(t => t.vid === x.id).length;
+    return `<div class="item" data-car="${x.id}" style="cursor:pointer"><div class="mid"><b>${esc(x.plate)} ${x.id === db.activeVid ? '<span class="pill">사용 중</span>' : ''}</b>
+      <span>${esc(x.model || '차종 미입력')} · 기록 ${n}건 · 현재 ${fmt(lastOdo(x.id))} km</span></div><span class="muted">›</span></div>`;
+  }).join('') : '<div class="empty" style="padding:14px">등록된 차량이 없습니다.</div>';
+  if (document.activeElement !== $('#defDept')) $('#defDept').value = db.settings.dept;
+  if (document.activeElement !== $('#defName')) $('#defName').value = db.settings.name;
+  radio('defp', db.settings.purpose);
+  $('#lastBackup').textContent = db.lastBackup ? `마지막 백업: ${ymd(new Date(db.lastBackup))}` : '아직 백업한 적이 없습니다.';
+
+  // 장소 자동완성
+  const places = [...new Set(db.trips.flatMap(t => [t.from, t.to]).filter(Boolean))].slice(-40);
+  $('#placeList').innerHTML = places.map(p => `<option value="${esc(p)}">`).join('');
+}
+$('#yearSel').onchange = render;
+$('#mPrev').onclick = () => { const [y, m] = viewMonth.split('-').map(Number); const d = new Date(y, m - 2, 1); viewMonth = ymd(d).slice(0, 7); render(); };
+$('#mNext').onclick = () => { const [y, m] = viewMonth.split('-').map(Number); const d = new Date(y, m, 1); viewMonth = ymd(d).slice(0, 7); render(); };
+document.addEventListener('click', e => {
+  const tr = e.target.closest('.trip'); if (tr) openTrip(db.trips.find(t => t.id === tr.dataset.id));
+  const cr = e.target.closest('[data-car]'); if (cr) openCar(db.vehicles.find(v => v.id === cr.dataset.car));
+});
+$('#quickAdd').onclick = () => openTrip();
+$('#fab').onclick = () => openTrip();
+
+/* ───── 탭 ───── */
+function tab(name) {
+  $$('.nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + name));
+  $('#fab').hidden = name !== 'log';
+  window.scrollTo(0, 0);
+}
+$$('.nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+$('#seeAll').onclick = e => { e.preventDefault(); viewMonth = today().slice(0, 7); render(); tab('log'); };
+
+render();
+if (!db.vehicles.length) setTimeout(() => { tab('set'); openCar(); }, 300);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
