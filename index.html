@@ -460,7 +460,7 @@
         <button class="pin p2" data-pin="1"><span class="d"></span>GYM</button>
         <button class="pin p3" data-pin="2"><span class="d"></span>일정·현장</button>
         <button class="pin p4" data-pin="3"><span class="d"></span>연구·학업실</button>
-        <button class="pin p5" data-pin="4"><span class="d"></span>라운지</button>
+        <button class="pin p5" data-pin="4"><span class="d"></span>카페</button>
       </div>
       <p class="office-hint">핀을 탭하면 그 공간의 최근 현황이 열려요</p>
 
@@ -1089,10 +1089,10 @@
       go: 'study', goLabel: '학업 탭 열기'
     },
     {
-      badge: '라운지', title: '라운지 — 잠깐 쉬는 자리',
-      desc: '비 소식 없이 하루 종일 흐린 금요일 아침이에요. 오늘 종일 [JFAC] 예술인복지 세금계산서 발행 하나가 남았으니, 오전에 서류를 펼쳐 금액·거래처·증빙을 차분히 대조해 발행하고 나면 주말이 가벼워집니다. 아침 6°로 쌀쌀하고 낮 8°까지 올라요. 일을 마치면 따뜻한 차 한 잔으로 쉬고, 12/20 과제는 주말로 미뤄 두어도 됩니다.',
-      rows: [['지금', '제주 흐림 6°(체감 3°) · 습도 80% · 바람 북 9km/h'], ['오늘', '흐림 0% · 아침 6° → 낮 8° → 밤 6° · 종일 [JFAC] 세금계산서 발행'], ['메모', '오늘 JFAC 세금계산서 · 12/20 과제(D-2) · 12/21 교수님 미팅(D-3) · 12/31 이룸장부(D-13)']],
-      go: 'memo', goLabel: '메모 탭 열기'
+      badge: '카페', title: '카페 — 쿠폰 지갑 & 잠깐 쉬는 자리',
+      desc: '보유 중인 카페 쿠폰 5장을 만료 임박 순으로 정리했어요. 가장 급한 건 12/20(일) 만료되는 스타벅스 Birthday 쿠폰(제조 음료 Tall 1잔)으로 오늘 기준 D-2예요. 빽다방(2027-02-05), 스타벅스 초코 디저트(2027-07-17), 투썸플레이스 모바일 금액권 8만원(2027-12-07)도 함께 있어요. 이 페이지는 공개되어 있어 바코드·QR·쿠폰 이미지는 넣지 않았어요. 바코드와 원본 이미지는 피클 앱의 \'쿠폰 지갑\' 미니앱에서 확인하세요.',
+      rows: [['12/20 (D-2)', '스타벅스 · Birthday 쿠폰 (제조 음료 Tall 1잔) — 만료 임박'], ['2027-02-05', '빽다방 · 크리미단팥빵 + 아메리카노(HOT)'], ['2027-07-17', '스타벅스 · 촉촉한 초코 디저트 (17,700원)'], ['2027-12-07', '투썸플레이스 · 모바일 금액권 5만원권 + 3만원권 (총 8만원)'], ['보안 안내', '바코드·QR·이미지는 공개 페이지 보호를 위해 피클 앱 쿠폰 지갑에서만 열려요']],
+      goUrl: 'pickle://mini-app?id=0827b82f-c126-4ae5-bd6b-8685276d6948', goLabel: '피클 쿠폰 지갑 열기 ↗'
     }
   ];
   var wrap = document.getElementById('sheetWrap');
@@ -1103,6 +1103,7 @@
   var sList = document.getElementById('sheetList');
   var sGo = document.getElementById('sheetGo');
   var goTarget = 'plan';
+  var goTargetUrl = null;
 
   function renderRec(rec) {
     sRec.textContent = '';
@@ -1169,6 +1170,7 @@
     });
     sGo.textContent = p.goLabel;
     goTarget = p.go;
+    goTargetUrl = p.goUrl || null;
     wrap.classList.add('open');
     wrap.setAttribute('aria-hidden', 'false');
   }
@@ -1182,7 +1184,10 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (el) {
     el.addEventListener('click', closeSheet);
   });
-  sGo.addEventListener('click', function () { closeSheet(); showTab(goTarget); });
+  sGo.addEventListener('click', function () {
+    if (goTargetUrl) { closeSheet(); window.location.href = goTargetUrl; return; }
+    closeSheet(); showTab(goTarget);
+  });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeSheet();
   });
